@@ -43,8 +43,8 @@ Deno.serve({ port: 8080 }, async (req) => {
 		}
 	}
 
-	// Serve arango.html for all other routes
-	const html = await Deno.readTextFile(new URL('./arango.html', import.meta.url));
+	// Serve index.html for all other routes
+	const html = await Deno.readTextFile(new URL('./index.html', import.meta.url));
 	return new Response(html, {
 		headers: {
 			'Content-Type': 'text/html; charset=utf-8',

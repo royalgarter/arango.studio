@@ -598,6 +598,17 @@
 								</div>
 							</template>
 
+							<!-- New Doc button -->
+							<template x-if="activeConnection">
+								<button
+									@click="handleNewDocument"
+									class="px-2 py-0.5 text-sm font-bold uppercase bg-green-700 hover:bg-green-600 text-white border border-green-600 cursor-pointer transition"
+									title="Create a new document via upsert"
+								>
+									New Doc
+								</button>
+							</template>
+
 							<!-- Tabs Controls picker -->
 							<div class="flex gap-1 bg-gray-900 p-0.5 border border-gray-700 text-xs" x-data='{hotkeys: {table: "B", json: "J", yaml: "Y", cards: "M"}}'>
 								<template x-for="tab in ['table', 'json', 'yaml', 'cards']">
@@ -1722,6 +1733,24 @@ document.addEventListener('alpine:init', () => {
 			}
 		},
 
+		// New document: prompt for _id, open drawer with skeleton doc for upsert
+		handleNewDocument() {
+			if (!this.activeConnection) {
+				this.connError = 'Connect to a database first.';
+				window.scrollTo({ top: 0, behavior: 'smooth' });
+				return;
+			}
+			const docId = prompt('Enter document _id (e.g. users/new-key):');
+			if (!docId || !docId.trim()) return;
+			const cleanId = docId.trim();
+			const doc = { _id: cleanId };
+			if (cleanId.includes('/')) {
+				const parts = cleanId.split('/');
+				if (parts[1]) doc._key = parts[1];
+			}
+			this.handleOpenDocumentEditor(doc);
+		},
+
 		// Execute AQL cursor endpoint
 		async handleExecuteQuery() {
 			if (!this.activeConnection) {
@@ -2014,9 +2043,10 @@ document.addEventListener('alpine:init', () => {
 
 		// Table view header generator helper
 		getTableHeaders(items) {
-			return items && items.length > 0
+			const keys = items && items.length > 0
 				? Object.keys(items[0])
 				: [];
+			return keys.filter(k => k !== '_key' && k !== '_rev');
 		},
 
 		// Filter cards row/results list

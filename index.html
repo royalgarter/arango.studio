@@ -1,2141 +1,1564 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Arango Studio</title>
-		<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-		<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥑</text></svg>">
-	</head>
-	<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col font-mono antialiased text-sm">
-
-		<!-- Alpine Root Context -->
-		<div x-data="arangodbStudio" class="flex-1 flex flex-col min-h-screen">
-
-			<!-- TOP PROFESSIONAL HEADER -->
-			<header id="app-header" class="hidden border-b border-gray-700 bg-gray-800 sticky top-0 z-40 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-				<div class="flex items-center gap-2">
-					<div class="bg-green-600 p-1.5 ">
-						<i data-lucide="database" class="w-5 h-5 text-white"></i>
-					</div>
-					<div>
-						<h1 class="text-sm font-bold  text-white flex items-center gap-2 leading-none uppercase">
-							Arango.Studio
-						</h1>
-					</div>
+<head>
+	<meta charset="UTF-8">
+	<meta content="width=device-width, initial-scale=1.0" name="viewport">
+	<title>Arango Studio</title>
+	<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4">
+	</script>
+	<link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;🥑&lt;/text&gt;&lt;/svg&gt;" rel="icon">
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col font-mono antialiased text-sm">
+	<!-- Alpine Root Context -->
+	<div class="flex-1 flex flex-col min-h-screen" x-data="arangodbStudio">
+		<!-- TOP PROFESSIONAL HEADER -->
+		<header class="hidden border-b border-gray-700 bg-gray-800 sticky top-0 z-40 px-4 py-3 flex flex-wrap items-center justify-between gap-2" id="app-header">
+			<div class="flex items-center gap-2">
+				<div class="bg-green-600 p-1.5">
+					<i class="w-5 h-5 text-white" data-lucide="database"></i>
 				</div>
-
-				<!-- Connection indicators -->
-				<div class="flex items-center gap-2">
-					<template x-if="activeConnection">
-						<div class="flex items-center gap-2 bg-green-950/60 border border-green-800/80 px-3 py-1 text-sm">
-							<span class="relative flex h-2 w-2">
-								<span class=" absolute inline-flex h-full w-full rounded-full bg-green-400 "></span>
-								<span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-							</span>
-							<span class="font-medium text-green-300 max-w-48 truncate">
-								Connected: <span class="font-mono text-sm" x-text="activeConnection.username"></span>@<span class="font-bold" x-text="activeConnection.database"></span>
-							</span>
-							<button
-								@click="activeConnection = null; collections = [];"
-								class="hover:text-white text-green-400 cursor-pointer text-sm ml-1.5 bg-green-950 border border-green-900 hover:bg-green-800/60 px-1 py-0.5 leading-none font-bold"
-							>
-								Disconnect
-							</button>
-						</div>
-					</template>
-
-					<template x-if="!activeConnection">
-						<div class="flex items-center gap-2 bg-gray-900 border border-gray-700 px-3 py-1 text-sm text-gray-400">
-							<i data-lucide="server" class="w-3 h-3 text-gray-500 "></i>
-							<span>Database Status: <strong class="text-red-450 uppercase text-sm">Offline</strong></span>
-										</div>
-									</template>
-								</div></template>
-			</header>
-
-			<!-- MAIN LAYOUT WRAPPER -->
-			<main class="flex-1 grid grid-cols-1 lg:grid-cols-13 gap-3 px-4 py-5 max-w-screen w-full mx-auto transition-all duration-300">
-
-				<!-- LEFT COLUMN: Server Profile & DB Collections (3 cols or narrow when collapsed) -->
-				<aside
-					:class="isSidebarCollapsed ? 'lg:col-span-1 w-10 overflow-hidden' : 'lg:col-span-3'"
-					class="col-span-1 flex flex-col gap-3 transition-all duration-300 relative group"
-				>
-					<!-- Sidebar Collapse Toggle Button -->
-					<button
-						@click="isSidebarCollapsed = !isSidebarCollapsed"
-						class="absolute -right-3 top-2 z-20 bg-gray-700 border border-gray-600 rounded-full p-1 text-gray-400 hover:text-white hover:bg-gray-600 transition shadow-lg opacity-0 group-hover:opacity-100 lg:opacity-100"
-						:title="isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'"
-					>
-						<i :data-lucide="isSidebarCollapsed ? 'chevron-right' : 'chevron-left'" class="w-3.5 h-3.5"></i>
-					</button>
-
-					<div x-show="isSidebarCollapsed" class="flex flex-col items-center gap-4 pt-4">
-						<i data-lucide="settings" class="w-5 h-5 text-orange-400 cursor-pointer" @click="isSidebarCollapsed = false"></i>
-						<i data-lucide="history" class="w-5 h-5 text-green-400 cursor-pointer" @click="isSidebarCollapsed = false"></i>
-						<i data-lucide="layers" class="w-5 h-5 text-green-400 cursor-pointer" @click="isSidebarCollapsed = false"></i>
+				<div>
+					<h1 class="text-sm font-bold text-white flex items-center gap-2 leading-none uppercase">Arango.Studio</h1>
+				</div>
+			</div><!-- Connection indicators -->
+			<div class="flex items-center gap-2">
+				<template x-if="activeConnection">
+					<div class="flex items-center gap-2 bg-green-950/60 border border-green-800/80 px-3 py-1 text-sm">
+						<span class="relative flex h-2 w-2"><span class=" absolute inline-flex h-full w-full rounded-full bg-green-400"></span> <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span></span> <span class="font-medium text-green-300 max-w-48 truncate">Connected: <span class="font-mono text-sm" x-text="activeConnection.username"></span>@<span class="font-bold" x-text="activeConnection.database"></span></span> <button class="hover:text-white text-green-400 cursor-pointer text-sm ml-1.5 bg-green-950 border border-green-900 hover:bg-green-800/60 px-1 py-0.5 leading-none font-bold">Disconnect</button>
 					</div>
-
-					<div x-show="!isSidebarCollapsed" class="flex flex-col gap-3 h-full">
-						<!-- 1. Connection Config profile panel -->
-						<div id="connection-profiles-card" class="bg-gray-800 border border-gray-700 p-3  flex flex-col gap-2">
+				</template>
+				<template x-if="!activeConnection">
+					<div class="flex items-center gap-2 bg-gray-900 border border-gray-700 px-3 py-1 text-sm text-gray-400">
+						<i class="w-3 h-3 text-gray-500" data-lucide="server"></i> <span>Database Status: <strong class="text-red-450 uppercase text-sm">Offline</strong></span>
+					</div>
+				</template>
+			</div>
+		</header><!-- MAIN LAYOUT WRAPPER -->
+		<main class="flex-1 grid grid-cols-1 lg:grid-cols-13 gap-3 px-4 py-5 max-w-screen w-full mx-auto transition-all duration-300">
+			<!-- LEFT COLUMN: Server Profile & DB Collections (3 cols or narrow when collapsed) -->
+			<aside class="col-span-1 flex flex-col gap-3 transition-all duration-300 relative group">
+				<!-- Sidebar Collapse Toggle Button -->
+				<button class="absolute -right-3 top-2 z-20 bg-gray-700 border border-gray-600 rounded-full p-1 text-gray-400 hover:text-white hover:bg-gray-600 transition shadow-lg opacity-0 group-hover:opacity-100 lg:opacity-100"><i class="w-3.5 h-3.5"></i></button>
+				<div class="flex flex-col items-center gap-4 pt-4" x-show="isSidebarCollapsed">
+					<i class="w-5 h-5 text-orange-400 cursor-pointer" data-lucide="settings"></i> <i class="w-5 h-5 text-green-400 cursor-pointer" data-lucide="history"></i> <i class="w-5 h-5 text-green-400 cursor-pointer" data-lucide="layers"></i>
+				</div>
+				<div class="flex flex-col gap-3 h-full" x-show="!isSidebarCollapsed">
+					<!-- 1. Connection Config profile panel -->
+					<div class="bg-gray-800 border border-gray-700 p-3 flex flex-col gap-2" id="connection-profiles-card">
 						<div class="flex items-center justify-between border-b border-gray-700/60 pb-2">
-							<h2 class="text-xs font-bold text-gray-300 uppercase flex items-center gap-1">
-								<i data-lucide="settings" class="w-4 h-4 text-orange-400"></i>
-								Database
-							</h2>
-
-							<!-- Saved connections list dropdown -->
-							<div class="relative inline-block text-left" x-data="{ open: false }" @click.outside="open = false">
-								<button
-									@click="open = !open"
-									class="flex items-center gap-1 text-sm bg-gray-900 hover:bg-gray-700 border border-gray-705 text-gray-300 px-2 py-1 font-bold cursor-pointer transition"
-								>
-									Credentials
-									<i data-lucide="chevron-down" class="w-2.5 h-2.5"></i>
-								</button>
-
-								<div
-									x-show="open"
-									x-transition
-									class="absolute right-0 mt-1 w-64 bg-gray-900 border border-gray-700  py-1 z-30"
-									style="display: none;"
-								>
+							<h2 class="text-xs font-bold text-gray-300 uppercase flex items-center gap-1"><i class="w-4 h-4 text-orange-400" data-lucide="settings"></i> Database</h2><!-- Saved connections list dropdown -->
+							<div class="relative inline-block text-left" x-data="{ open: false }">
+								<button class="flex items-center gap-1 text-sm bg-gray-900 hover:bg-gray-700 border border-gray-705 text-gray-300 px-2 py-1 font-bold cursor-pointer transition">Credentials <i class="w-2.5 h-2.5" data-lucide="chevron-down"></i></button>
+								<div class="absolute right-0 mt-1 w-64 bg-gray-900 border border-gray-700 py-1 z-30" style="display: none;" x-show="open" x-transition="">
 									<div class="px-2 py-1 text-sm font-medium text-gray-500 border-b border-gray-800 uppercase">
 										Credentials
 									</div>
 									<div class="max-h-48 overflow-y-auto">
 										<template x-if="connections.length === 0">
-											<div class="px-3 py-3 text-gray-500 text-xs italic text-center">No saved connection credentials available</div>
+											<div class="px-3 py-3 text-gray-500 text-xs italic text-center">
+												No saved connection credentials available
+											</div>
 										</template>
-										<template x-for="conn in connections" :key="conn.id">
-											<div
-												@click="applyConnectionFields(conn); open = false;"
-												class="w-full text-left px-3 py-2 hover:bg-gray-800 text-xs text-gray-300 border-b border-gray-800 last:border-0 flex items-center justify-between group cursor-pointer"
-											>
+										<template x-for="conn in connections">
+											<div class="w-full text-left px-3 py-2 hover:bg-gray-800 text-xs text-gray-300 border-b border-gray-800 last:border-0 flex items-center justify-between group cursor-pointer">
 												<div class="truncate pr-2">
 													<p class="font-medium text-white truncate" x-text="conn.database"></p>
 													<p class="text-sm text-gray-500 truncate" x-text="displayUrl(conn.url) + ' • ' + conn.database"></p>
-												</div>
-												<button
-													@click.stop="deleteConnectionProfile(conn.id)"
-													class="p-1 text-gray-500 hover:text-red-400 hover:bg-gray-950 cursor-pointer"
-													title="Delete profile"
-												>
-													<i data-lucide="trash-2" class="w-3 h-3"></i>
-												</button>
+												</div><button class="p-1 text-gray-500 hover:text-red-400 hover:bg-gray-950 cursor-pointer" title="Delete profile"><i class="w-3 h-3" data-lucide="trash-2"></i></button>
 											</div>
 										</template>
 									</div>
 								</div>
 							</div>
-						</div>
-
-						<!-- Profile Info alerts -->
+						</div><!-- Profile Info alerts -->
 						<template x-if="connError">
 							<div class="p-2 bg-red-950/20 border border-red-900/60 text-xs text-red-300 relative flex items-start gap-1 leading-tight">
-								<i data-lucide="alert-triangle" class="w-4 h-4 text-red-450 shrink-0 mt-0.5"></i>
+								<i class="w-4 h-4 text-red-450 shrink-0 mt-0.5" data-lucide="alert-triangle"></i>
 								<div>
-									<span x-text="connError"></span>
-									<button @click="isCORSInfoOpen = true" class="block text-blue-400 font-bold underline cursor-pointer mt-1 hover:text-blue-300">How to fix CORS settings?</button>
-								</div>
-								<button @click="connError = null" class="absolute top-2 right-2 text-red-400 hover:text-white"><i data-lucide="x" class="w-3 h-3"></i></button>
+									<span x-text="connError"></span> <button class="block text-blue-400 font-bold underline cursor-pointer mt-1 hover:text-blue-300">How to fix CORS settings?</button>
+								</div><button class="absolute top-2 right-2 text-red-400 hover:text-white"><i class="w-3 h-3" data-lucide="x"></i></button>
 							</div>
-						</template>
-
-						<!-- Input fields -->
+						</template><!-- Input fields -->
 						<div class="flex flex-col gap-2 text-xs">
 							<div>
-								<label class="block text-sm font-medium text-gray-400 uppercase mb-1">Friendly Name</label>
-								<input
-									type="text"
-									x-model="connDb"
-									placeholder="e.g. Production Arango DB"
-									class="w-full bg-gray-900 border border-gray-700 px-2 py-1 text-gray-200 outline-none focus:border-green-500 transition font-medium"
-								/>
+								<label class="block text-sm font-medium text-gray-400 uppercase mb-1">Friendly Name</label> <input class="w-full bg-gray-900 border border-gray-700 px-2 py-1 text-gray-200 outline-none focus:border-green-500 transition font-medium" placeholder="e.g. Production Arango DB" type="text" x-model="connDb">
 							</div>
-
 							<div>
 								<label class="block text-sm font-medium text-gray-400 uppercase mb-1">URL</label>
 								<div class="relative" x-data="{ inputType: 'password' }">
-									<span class="absolute left-2.5 top-2 text-gray-500 pointer-events-none"><i data-lucide="server" class="w-3 h-3"></i></span>
-									<input
-										:type="inputType"
-										@mouseenter="inputType = 'url'"
-										@mouseleave="inputType = 'password'"
-										x-model="connUrl"
-										placeholder="http://user:pass@host:port/database"
-										class="w-full bg-gray-900 border border-gray-700 pl-8 pr-2.5 py-1 text-gray-200 outline-none focus:border-green-500 transition font-mono"
-									/>
+									<span class="absolute left-2.5 top-2 text-gray-500 pointer-events-none"><i class="w-3 h-3" data-lucide="server"></i></span> <input class="w-full bg-gray-900 border border-gray-700 pl-8 pr-2.5 py-1 text-gray-200 outline-none focus:border-green-500 transition font-mono" placeholder="http://user:pass@host:port/database" x-model="connUrl">
 								</div>
 							</div>
-						</div>
-
-						<!-- Connection Mode -->
+						</div><!-- Connection Mode -->
 						<div class="border-t border-gray-700/50 pt-2.5 mt-0.5">
-							<label class="block text-sm font-medium text-gray-400 uppercase mb-1.5 flex items-center justify-between">
-								<span>Mode</span>
-							</label>
+							<label class="block text-sm font-medium text-gray-400 uppercase mb-1.5 flex items-center justify-between"><span>Mode</span></label>
 							<div class="grid grid-cols-2 gap-1 bg-gray-900 p-1 border border-gray-700/80">
-								<button
-									type="button"
-									@click="setConnMode('proxy')"
-									:class="connMode === 'proxy' ? 'bg-green-600/90 text-white font-bold ' : 'text-gray-400 hover:text-gray-200'"
-									class="py-1 text-sm transition cursor-pointer text-center font-medium"
-								>
-									Proxy
-								</button>
-								<button
-									type="button"
-									@click="setConnMode('direct')"
-									:class="connMode === 'direct' ? 'bg-green-600/90 text-white font-bold ' : 'text-gray-400 hover:text-gray-200'"
-									class="py-1 text-sm transition cursor-pointer text-center font-medium"
-								>
-									Direct
-								</button>
+								<button class="py-1 text-sm transition cursor-pointer text-center font-medium" type="button">Proxy</button> <button class="py-1 text-sm transition cursor-pointer text-center font-medium" type="button">Direct</button>
 							</div>
-						</div>
-
-						<!-- Profile Actions -->
+						</div><!-- Profile Actions -->
 						<div class="grid grid-cols-2 gap-2 mt-1">
-							<button
-								type="button"
-								@click="saveConnectionProfile"
-								class="py-1 text-sm bg-gray-700 hover:bg-gray-650 border border-gray-600 text-gray-205 font-bold cursor-pointer transition text-center uppercase "
-							>
-								Save
-							</button>
-
-							<button
-								type="button"
-								@click="handleConnect"
-								:disabled="isConnecting"
-								class="py-1 text-sm bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white font-bold cursor-pointer transition flex items-center justify-center gap-1 uppercase "
-							>
-								<template x-if="isConnecting">
-									<i data-lucide="refresh-cw" class="w-3 h-3 animate-spin text-white"></i>
-								</template>
-								<template x-if="!isConnecting">
-									<i data-lucide="play" class="w-3 h-3 text-white fill-current"></i>
-								</template>
-								<span x-text="isConnecting ? 'CONNECTING...' : 'CONNECT'"></span>
-							</button>
+							<button class="py-1 text-sm bg-gray-700 hover:bg-gray-650 border border-gray-600 text-gray-205 font-bold cursor-pointer transition text-center uppercase" type="button">Save</button> <button class="py-1 text-sm bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white font-bold cursor-pointer transition flex items-center justify-center gap-1 uppercase" type="button">
+							<template x-if="isConnecting">
+								<i class="w-3 h-3 animate-spin text-white" data-lucide="refresh-cw"></i>
+							</template>
+							<template x-if="!isConnecting">
+								<i class="w-3 h-3 text-white fill-current" data-lucide="play"></i>
+							</template><span x-text="isConnecting ? 'CONNECTING...' : 'CONNECT'"></span></button>
 						</div>
-					</div>
-
-					<!-- User Custom Saved Snippets & Execution History Log -->
-					<div
-						x-show="!isSidebarCollapsed && (savedSnippets.length > 0 || queryHistory.length > 0)"
-						class="bg-gray-800 border border-gray-700 p-3 flex flex-col gap-3"
-						style="display: none;"
-					>
-						<!-- History Logger logs -->
-						<div
-							class="min-w-0"
-							x-show="queryHistory.length > 0"
-						>
-							<h3 class="text-xs font-bold text-gray-400 uppercase mb-2 flex items-center gap-1">
-								<i data-lucide="history" class="w-3 h-3 text-green-400"></i>
-								History (<span x-text="queryHistory.length"></span>)
-							</h3>
-							<div class="space-y-1 max-h-48 overflow-y-auto">
-								<template x-for="hist in (queryHistory || []).slice(-10)" :key="hist.id">
-									<div
-										@click="queryText = hist.query; bindVarsText = hist.bindVars;"
-										class="flex items-center justify-between p-1 bg-gray-900 hover:bg-gray-700 transition cursor-pointer text-xs"
-									>
-										<div class="truncate pr-1.5 select-none flex items-center">
-											<span :class="`inline-block w-1.5 h-1.5 rounded-full mr-1.5 ${hist.success ? 'bg-green-500' : 'bg-red-500'}`"></span>
-											<code class="text-gray-300 font-mono truncate max-w-[150px]" x-text="hist.query.replace(/\s+/g, ' ')"></code>
-										</div>
-										<span class="text-[10px] text-gray-500 shrink-0 font-mono pr-1" x-text="hist.timestamp"></span>
-									</div>
-								</template>
-							</div>
-						</div>
-
-						<!-- Custom saved Snippets -->
-						<div
-							class="min-w-0 pb-3 border-t border-gray-700 border-dashed pt-3"
-							x-show="savedSnippets.length > 0"
-						>
-							<h3 class="text-xs font-bold text-gray-400 uppercase mb-2 flex items-center gap-1">
-								<i data-lucide="bookmark" class="w-3 h-3 text-green-400"></i>
-								Saved Snippets (<span x-text="savedSnippets.length"></span>)
-							</h3>
-							<div class="space-y-1 max-h-48 overflow-y-auto">
-								<template x-for="snip in savedSnippets" :key="snip.id">
-									<div
-										@click="queryText = snip.query; bindVarsText = snip.bindVars;"
-										class="flex items-center justify-between p-1.5 bg-gray-900 hover:bg-gray-700 transition cursor-pointer text-xs"
-									>
-										<div class="truncate pr-1.5">
-											<p class="font-bold text-gray-200 truncate text-sm" x-text="snip.name"></p>
-											<p class="text-sm text-gray-500 truncate" x-text="snip.createdAt"></p>
-										</div>
-										<button
-											@click.stop="handleDeleteSnippet(snip.id)"
-											class="p-0.5 text-gray-500 hover:text-red-400 hover:bg-gray-800 cursor-pointer"
-										>
-											<i data-lucide="x" class="w-3 h-3"></i>
-										</button>
-									</div>
-								</template>
-							</div>
-						</div>
-					</div>
-
-					<!-- 2. Collections Database List Tree -->
-					<div id="database-collections-card" class="bg-gray-800 border border-gray-700 p-3  flex-1 flex flex-col min-h-[350px]">
+					</div><!-- 2. Collections Database List Tree -->
+					<div class="bg-gray-800 border border-gray-700 p-3 flex-1 flex flex-col min-h-[350px]" id="database-collections-card">
 						<div class="flex items-center justify-between mb-2 bg-gray-800">
 							<div>
-								<h2 class="text-xs font-bold  text-gray-300 uppercase flex items-center gap-1">
-									<i data-lucide="layers" class="w-3 h-3 text-green-400"></i>
-									Collections
-								</h2>
+								<h2 class="text-xs font-bold text-gray-300 uppercase flex items-center gap-1"><i class="w-3 h-3 text-green-400" data-lucide="layers"></i> Collections</h2>
 								<p class="text-sm text-gray-400">Click collection to generate AQL query</p>
-							</div>
-
-							<button
-								x-show="activeConnection"
-								@click="loadDbCollections(activeConnection)"
-								:disabled="loadingCollections"
-								class="p-1 text-gray-400 hover:text-white hover:bg-gray-700 cursor-pointer disabled:opacity-50"
-								title="Refresh collections info"
-							>
-								<i data-lucide="refresh-cw" :class="`w-3 h-3 ${loadingCollections ? 'animate-spin' : ''}`"></i>
-							</button>
-						</div>
-
-						<!-- Filter tags -->
+							</div><button class="p-1 text-gray-400 hover:text-white hover:bg-gray-700 cursor-pointer disabled:opacity-50" title="Refresh collections info" x-show="activeConnection"><i data-lucide="refresh-cw"></i></button>
+						</div><!-- Filter tags -->
 						<div class="flex gap-1 mb-2">
 							<template x-for="type in ['all', 'document', 'edge']">
-								<button
-									@click="selectedColFilter = type"
-									:class="`text-sm uppercase font-bold px-2 py-0.5 transition cursor-pointer ${
-										selectedColFilter === type
-											? 'bg-green-900/60 text-green-200 border border-green-700/80'
-											: 'bg-gray-900 text-gray-400 hover:text-white'
-									}`"
-									x-text="type"
-								></button>
+								<button x-text="type"></button>
 							</template>
-						</div>
-
-						<!-- Collections container list -->
+						</div><!-- Collections container list -->
 						<div class="flex-1 overflow-y-auto min-h-48 max-h-[35rem] space-y-0.5 bg-gray-900 p-2 border border-gray-700">
-
 							<!-- 1. Offline Mode -->
 							<template x-if="!activeConnection">
 								<div class="h-full flex flex-col items-center justify-center p-4 text-center text-gray-500 space-y-1.5">
-									<i data-lucide="database" class="w-7 h-7 text-gray-600 "></i>
+									<i class="w-7 h-7 text-gray-600" data-lucide="database"></i>
 									<p class="text-xs font-medium text-gray-400">Database Offline</p>
-									<p class="text-sm max-w-xs  text-gray-500">Connect to your ArangoDB database to view collections</p>
+									<p class="text-sm max-w-xs text-gray-500">Connect to your ArangoDB database to view collections</p>
 								</div>
-							</template>
-
-							<!-- 2. Loading state -->
+							</template><!-- 2. Loading state -->
 							<template x-if="activeConnection && loadingCollections && collections.length === 0">
 								<div class="flex items-center justify-center py-8 gap-1 text-xs text-gray-400">
-									<i data-lucide="refresh-cw" class="w-3 h-3 animate-spin text-green-400"></i>
-									<span>Fetching collections list...</span>
+									<i class="w-3 h-3 animate-spin text-green-400" data-lucide="refresh-cw"></i> <span>Fetching collections list...</span>
 								</div>
-							</template>
-
-							<!-- 3. Empty list -->
+							</template><!-- 3. Empty list -->
 							<template x-if="activeConnection && collections.length === 0 && !loadingCollections">
-								<div class="py-8 text-center text-xs text-gray-500 ">
-									No user collections found.
-									<br />
+								<div class="py-8 text-center text-xs text-gray-500">
+									No user collections found.<br>
 									Create a collection in your database.
 								</div>
-							</template>
-
-							<!-- 4. Collections Loop -->
-							<template x-if="activeConnection && collections.length > 0">
+							</template><!-- 4. Collections Loop -->
+							<template x-if="activeConnection && collections.length &gt; 0">
 								<div class="space-y-0.5">
-									<template x-for="col in collections.filter(c => selectedColFilter === 'all' || c.type === selectedColFilter)">
-										<div
-											@click="handleQuickBrowseCollection(col)"
-											class="group flex items-center justify-between p-1 px-1 hover:bg-gray-800 cursor-pointer border border-transparent hover:border-gray-700/40 transition"
-											title="Generate quick selection template"
-										>
+									<template x-for="col in collections.filter(c =&gt; selectedColFilter === 'all' || c.type === selectedColFilter)">
+										<div class="group flex items-center justify-between p-1 px-1 hover:bg-gray-800 cursor-pointer border border-transparent hover:border-gray-700/40 transition" title="Generate quick selection template">
 											<div class="flex items-center gap-1 min-w-0">
-												<span :class="`w-1.5 h-1.5 rounded-full shrink-0 ${col.type === 'edge' ? 'bg-blue-400' : 'bg-green-400'}`"></span>
-												<span class="text-sm font-medium text-gray-300 truncate group-hover:text-white" x-text="col.name"></span>
+												<span></span> <span class="text-sm font-medium text-gray-300 truncate group-hover:text-white" x-text="col.name"></span>
 											</div>
 											<div class="flex items-center gap-1 shrink-0">
-												<span class="text-sm font-mono bg-gray-950 border border-gray-700 px-1 py-0.2 text-gray-400 text-right min-w-8" x-text="col.count.toLocaleString()"></span>
-												<i data-lucide="chevron-right" class="w-3 h-3 text-gray-600 group-hover:text-gray-300 transition-transform group-hover:translate-x-0.5"></i>
+												<span class="text-sm font-mono bg-gray-950 border border-gray-700 px-1 py-0.2 text-gray-400 text-right min-w-8" x-text="col.count.toLocaleString()"></span> <i class="w-3 h-3 text-gray-600 group-hover:text-gray-300 transition-transform group-hover:translate-x-0.5" data-lucide="chevron-right"></i>
 											</div>
 										</div>
 									</template>
 								</div>
 							</template>
-
 						</div>
-					</div>
-					</div>
-					</aside>
-
-				<!-- RIGHT COLUMN: Query Editors & Results View (9 or 11 cols) -->
-				<div :class="isSidebarCollapsed ? 'lg:col-span-12' : 'lg:col-span-10'" class="col-span-1 flex flex-col gap-2 transition-all duration-300">
-
-					<!-- AQL Input Query Area -->
-					<div id="editor-console-card" class="bg-gray-800 border border-gray-700 p-3  flex flex-col gap-2">
-						<div class="flex items-center justify-between mb-1.5 flex-wrap gap-2">
-							<div class="flex items-center gap-1">
-								<i data-lucide="code" class="w-4.5 h-4.5 text-green-450 text-green-400"></i>
-								<h2 class="text-xs font-bold  text-gray-200 uppercase">
-									AQL
-								</h2>
-							</div>
-
-							<div class="flex items-center gap-1">
-								<!-- Dropdown templates -->
-								<div class="relative group inline-block" x-data="{ open: false }" @click.outside="open = false">
-									<button
-										@click="open = !open"
-										class="flex items-center gap-1 bg-gray-700 hover:bg-gray-650 border border-gray-600 px-2 py-1 text-xs font-medium text-gray-300 cursor-pointer transition"
-										title="Pick a predefined AQL query template"
-									>
-										Saved AQL
-										<i data-lucide="chevron-down" class="w-3 h-3"></i>
-									</button>
-
-									<div
-										x-show="open"
-										x-transition
-										class="absolute right-0 mt-1 w-64 bg-gray-900 border border-gray-700  py-1 z-30"
-										style="display: none;"
-									>
-										<template x-for="tmpl in queryTemplates">
-											<button
-												@click="loadTemplate(tmpl); open = false;"
-												class="w-full text-left px-3 py-1 hover:bg-gray-800 text-xs text-gray-300 border-b border-gray-800 last:border-0 block"
-											>
-												<p class="font-medium text-white" x-text="tmpl.name"></p>
-												<p class="text-sm text-gray-500 truncate mt-0.5" x-text="tmpl.query.split('\n')[0]"></p>
-											</button>
-										</template>
+					</div><!-- User Custom Saved Snippets & Execution History Log -->
+					<div class="bg-gray-800 border border-gray-700 p-3 flex flex-col gap-3" style="display: none;" x-show="!isSidebarCollapsed && (savedSnippets.length &gt; 0 || queryHistory.length &gt; 0)">
+						<!-- History Logger logs -->
+						<div class="min-w-0" x-show="queryHistory.length &gt; 0">
+							<h3 class="text-xs font-bold text-gray-400 uppercase mb-2 flex items-center gap-1"><i class="w-3 h-3 text-green-400" data-lucide="history"></i> History (<span x-text="queryHistory.length"></span>)</h3>
+							<div class="space-y-1 max-h-48 overflow-y-auto">
+								<template x-for="hist in (queryHistory || []).slice(-10)">
+									<div class="flex items-center justify-between p-1 bg-gray-900 hover:bg-gray-700 transition cursor-pointer text-xs">
+										<div class="truncate pr-1.5 select-none flex items-center">
+											<span></span> <code class="text-gray-300 font-mono truncate max-w-[150px]" x-text="hist.query.replace(/\s+/g, ' ')"></code>
+										</div><span class="text-[10px] text-gray-500 shrink-0 font-mono pr-1" x-text="hist.timestamp"></span>
 									</div>
-								</div>
-
-								<button
-									@click="isSavingSnippetModalOpen = true"
-									class="bg-gray-700 hover:bg-gray-650 border border-gray-600 px-2 py-1 text-xs text-gray-300 cursor-pointer transition"
-									title="Save current query text as a custom snippet (Ctrl+S)"
-								>
-									Save Code
-								</button>
-							</div>
-						</div>
-
-						<!-- AQL Main Overlay Text Editor -->
-						<div class="mb-1">
-							<div class="relative flex flex-col border border-gray-700 overflow-hidden bg-gray-900  text-gray-100">
-								<div class="flex items-center justify-between px-4 py-1 bg-gray-800 border-b border-gray-700 text-xs">
-									<button
-										type="button"
-										@click="copyToClipboard(queryText, 'aql-copy')"
-										class="flex items-center gap-1 text-gray-300 hover:text-white transition cursor-pointer bg-gray-705 px-2 py-0.5 text-sm"
-										title="Copy AQL query to clipboard"
-									>
-										<span x-text="copiers['aql-copy'] ? 'Copied!' : 'Copy'"></span>
-									</button>
-								</div>
-								<div class="relative flex flex-1 overflow-hidden" style="min-height: 190px;">
-									<!-- Numbers side column -->
-									<div class="hidden sm:flex flex-col items-end select-none pr-3 pl-4 py-3 bg-gray-950 text-gray-600 font-mono text-sm leading-6 border-r border-gray-800 text-right min-w-10">
-										<div class="whitespace-pre" x-text="getLineNumbers()"></div>
-									</div>
-									<!-- Edit workspace block -->
-									<div class="relative flex-1 overflow-hidden">
-										<!-- Highlighters -->
-										<pre
-											x-ref="preAql"
-											class="absolute inset-0 m-0 px-4 py-3 font-mono text-sm leading-6 tracking-normal select-none pointer-events-none overflow-auto whitespace-pre-wrap break-all whitespace-pre editor-font"
-											x-html="aqlHighlighted + '\n'"
-										></pre>
-										<!-- Actual interactive overlays -->
-										<textarea
-											id="aql-query-textarea"
-											x-model="queryText"
-											@scroll="syncScroll('aql-query-textarea', $refs.preAql)"
-											@keydown.tab="handleTabIndent"
-											placeholder="FOR d IN users LIMIT 25 RETURN d"
-											spellcheck="false"
-											class="absolute inset-0 m-0 px-4 py-3 font-mono text-sm leading-6 tracking-normal border-0 outline-none resize-none bg-transparent text-transparent caret-green-400 overflow-auto w-full h-full whitespace-pre-wrap break-all whitespace-pre editor-font"
-											style="WebkitTextFillColor: transparent;"
-											title="Use Ctrl + / to comment current line"
-										></textarea>
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<!-- Parameters Bindings & Actions -->
-						<div class="grid grid-cols-1 md:grid-cols-12 gap-2">
-							<div class="md:col-span-8 flex flex-col">
-								<div class="flex items-center justify-between mb-1.5 flex-wrap">
-									<span class="text-sm font-bold text-gray-400 uppercase r">Bind Variables (JSON)</span>
-									<template x-if="bindVarsError">
-										<span class="text-sm text-red-400 font-medium truncate max-w-48" x-text="bindVarsError"></span>
-									</template>
-								</div>
-
-								<div class="relative flex flex-col border border-gray-700 overflow-hidden bg-gray-900 text-gray-100 flex-1">
-									<div class="relative flex" style="min-height: 64px;">
-										<pre
-											x-ref="preJsonBind"
-											class="absolute inset-0 m-0 px-4 py-3 font-mono text-xs leading-5 tracking-normal select-none pointer-events-none overflow-auto whitespace-pre-wrap break-all whitespace-pre editor-font"
-											x-html="bindVarsHighlighted"
-										></pre>
-										<textarea
-											id="bind-vars-textarea"
-											x-model="bindVarsText"
-											@scroll="syncScroll('bind-vars-textarea', $refs.preJsonBind)"
-											@keydown.tab="handleTabIndent"
-											placeholder='{\n  "status": "active"\n}'
-											spellcheck="false"
-											class="absolute inset-0 m-0 px-4 py-3 font-mono text-xs leading-5 tracking-normal border-0 outline-none resize-none bg-transparent text-transparent caret-green-400 overflow-auto focus:ring-0 focus:outline-none w-full h-full whitespace-pre-wrap break-all whitespace-pre editor-font"
-											style="WebkitTextFillColor: transparent;"
-										></textarea>
-									</div>
-								</div>
-							</div>
-
-							<!-- Operations Buttons Panel -->
-							<div class="md:col-span-4 flex flex-col justify-end gap-2">
-								<div class="flex gap-2">
-									<button
-										@click="queryText = ''; aqlHighlighted = ''; bindVarsText = '{\n}'; bindVarsError = null;"
-										class="flex-1 py-1 text-xs bg-gray-700 hover:bg-gray-650 border border-gray-600 text-gray-300 font-medium cursor-pointer transition"
-										title="Reset all editor fields"
-									>
-										Clear
-									</button>
-									<button
-										@click="trimQueryWhitespace()"
-										class="flex-1 py-1 text-xs bg-gray-700 hover:bg-gray-650 border border-gray-600 text-gray-300 font-medium cursor-pointer transition"
-										title="Trim trailing whitespace from each line"
-									>
-										Trim
-									</button>
-									<button
-										@click="handleQuickEditDoc()"
-										class="flex-1 py-1 text-xs bg-yellow-700 hover:bg-yellow-600 border border-yellow-600 text-yellow-100 font-medium cursor-pointer transition"
-										title="Edit a document by its _id (Ctrl+D)"
-									>
-										<i data-lucide="file-edit" class="w-3 h-3 inline-block align-text-top"></i>
-										Edit Doc
-									</button>
-								</div>
-
-								<button
-									type="button"
-									@click="handleExecuteQuery()"
-									:disabled="isQueryRunning"
-									class="w-full py-2 text-xs bg-blue-600 hover:bg-blue-500 disabled:opacity-55 text-white font-bold cursor-pointer flex items-center justify-center gap-2 transition  "
-									title="Run the AQL query against the active database (Ctrl+Enter)"
-								>
-									<template x-if="isQueryRunning">
-										<div class="flex items-center gap-2">
-											<i data-lucide="refresh-cw" class="w-3 h-3 animate-spin"></i>
-											<span>RUNNING ...</span>
-										</div>
-									</template>
-									<template x-if="!isQueryRunning">
-										<div class="flex items-center gap-2">
-											<i data-lucide="play" class="w-3 h-3 fill-current"></i>
-											<span>EXECUTE (CTRL+ENTER)</span>
-										</div>
-									</template>
-								</button>
-							</div>
-						</div>
-					</div>
-
-					<!-- Output Results Viewer Card -->
-					<div id="results-viewer-card" class="bg-gray-800 border border-gray-700 p-3  min-h-64 flex flex-col gap-2">
-						<div class="flex items-center justify-between border-b border-gray-700 pb-2 flex-wrap gap-2 bg-gray-800">
-							<div class="flex items-center gap-2">
-								<h3 class="text-xs font-bold  text-white uppercase">
-									AQL Results
-								</h3>
-								<template x-if="queryResult && !queryResult.error">
-									<span class="text-sm text-gray-400 font-mono">
-										Returned: <strong class="text-green-400" x-text="queryResult.result ? queryResult.result.length : 0"></strong> docs
-										<template x-if="queryResult.extra && queryResult.extra.stats">
-											<span class="ml-2">
-												Time: <strong class="text-green-400" x-text="queryResult?.extra?.stats?.executionTime?.toFixed(2) + 's'"></strong>
-											</span>
-										</template>
-									</span>
 								</template>
 							</div>
-
-							<!-- Table filter text search -->
-							<template x-if="queryResult && !queryResult.error && queryResult.result && queryResult.result.length > 0">
-								<div class="relative bg-gray-900 border border-gray-700 w-full sm:w-56">
-									<span class="absolute left-2.5 top-2 text-gray-500 pointer-events-none">
-										<i data-lucide="search" class="w-3 h-3"></i>
-									</span>
-									<input
-										type="text"
-										x-model="outputSearch"
-										placeholder="Filter records..."
-										class="w-full bg-transparent pl-7 pr-7 py-1 outline-none text-gray-200 text-xs focus:ring-1 focus:ring-green-500"
-									/>
-									<button
-										x-show="outputSearch"
-										@click="outputSearch = ''"
-										class="absolute right-2 top-1.5 text-gray-500 hover:text-white cursor-pointer"
-									>
-										<i data-lucide="x" class="w-3 h-3"></i>
-									</button>
-								</div>
-							</template>
-
-							<!-- New Doc button -->
-							<template x-if="activeConnection">
-								<button
-									@click="handleNewDocument"
-									class="px-2 py-0.5 text-sm font-bold uppercase bg-green-700 hover:bg-green-600 text-white border border-green-600 cursor-pointer transition"
-									title="Create a new document via upsert"
-								>
-									New Doc
-								</button>
-							</template>
-
-							<!-- Tabs Controls picker -->
-							<div class="flex gap-1 bg-gray-900 p-0.5 border border-gray-700 text-xs" x-data='{hotkeys: {table: "B", json: "J", yaml: "Y", cards: "M"}}'>
-								<template x-for="tab in ['table', 'json', 'yaml', 'cards']">
-									<button
-										@click="outputTab = tab"
-										:class="`px-2 py-0.5 cursor-pointer font-bold uppercase text-sm transition ${
-											outputTab === tab
-												? 'bg-green-600 text-white '
-												: 'text-gray-405 text-gray-400 hover:text-gray-200'
-										}`"
-										:title="`Switch to ${tab.toUpperCase()} view ${'(Ctrl+' + hotkeys[tab] + ')'}`"
-										x-text="tab"
-									></button>
+						</div><!-- Custom saved Snippets -->
+						<div class="min-w-0 pb-3 border-t border-gray-700 border-dashed pt-3" x-show="savedSnippets.length &gt; 0">
+							<h3 class="text-xs font-bold text-gray-400 uppercase mb-2 flex items-center gap-1"><i class="w-3 h-3 text-green-400" data-lucide="bookmark"></i> Saved Snippets (<span x-text="savedSnippets.length"></span>)</h3>
+							<div class="space-y-1 max-h-48 overflow-y-auto">
+								<template x-for="snip in savedSnippets">
+									<div class="flex items-center justify-between p-1.5 bg-gray-900 hover:bg-gray-700 transition cursor-pointer text-xs">
+										<div class="truncate pr-1.5">
+											<p class="font-bold text-gray-200 truncate text-sm" x-text="snip.name"></p>
+											<p class="text-sm text-gray-500 truncate" x-text="snip.createdAt"></p>
+										</div><button class="p-0.5 text-gray-500 hover:text-red-400 hover:bg-gray-800 cursor-pointer"><i class="w-3 h-3" data-lucide="x"></i></button>
+									</div>
 								</template>
 							</div>
 						</div>
-
-						<!-- Terminal Output dynamic rendering container -->
-						<div class="flex-1 flex flex-col justify-center min-h-[220px]">
-
-							<!-- 1. Idle mode empty state -->
-							<template x-if="!queryResult && !isQueryRunning">
-								<div class="text-center py-16 text-gray-500 space-y-2 select-none">
-									<i data-lucide="code" class="w-9 h-9 mx-auto text-gray-600 "></i>
-									<p class="text-xs font-medium text-gray-450 text-gray-405">Console Terminal Idle</p>
-									<p class="text-sm max-w-xs mx-auto ">Enter an Arango Query Language template query and click Execute to view documents</p>
+					</div>
+				</div>
+			</aside><!-- RIGHT COLUMN: Query Editors & Results View (9 or 11 cols) -->
+			<div class="col-span-1 flex flex-col gap-2 transition-all duration-300">
+				<!-- AQL Input Query Area -->
+				<div class="bg-gray-800 border border-gray-700 p-3 flex flex-col gap-2" id="editor-console-card">
+					<div class="flex items-center justify-between mb-1.5 flex-wrap gap-2">
+						<div class="flex items-center gap-1">
+							<i class="w-4.5 h-4.5 text-green-450 text-green-400" data-lucide="code"></i>
+							<h2 class="text-xs font-bold text-gray-200 uppercase">AQL</h2>
+						</div>
+						<div class="flex items-center gap-1">
+							<!-- Dropdown templates -->
+							<div class="relative group inline-block" x-data="{ open: false }">
+								<button class="flex items-center gap-1 bg-gray-700 hover:bg-gray-650 border border-gray-600 px-2 py-1 text-xs font-medium text-gray-300 cursor-pointer transition" title="Pick a predefined AQL query template">Saved AQL <i class="w-3 h-3" data-lucide="chevron-down"></i></button>
+								<div class="absolute right-0 mt-1 w-64 bg-gray-900 border border-gray-700 py-1 z-30" style="display: none;" x-show="open" x-transition="">
+									<template x-for="tmpl in queryTemplates">
+										<button class="w-full text-left px-3 py-1 hover:bg-gray-800 text-xs text-gray-300 border-b border-gray-800 last:border-0 block">
+										<p class="font-medium text-white" x-text="tmpl.name"></p>
+										<p class="text-sm text-gray-500 truncate mt-0.5" x-text="tmpl.query.split('\n')[0]"></p></button>
+									</template>
 								</div>
-							</template>
-
-							<!-- 2. Loading running states -->
+							</div><button class="bg-gray-700 hover:bg-gray-650 border border-gray-600 px-2 py-1 text-xs text-gray-300 cursor-pointer transition" title="Save current query text as a custom snippet (Ctrl+S)">Save Code</button>
+						</div>
+					</div><!-- AQL Main Overlay Text Editor -->
+					<div class="mb-1">
+						<div class="relative flex flex-col border border-gray-700 overflow-hidden bg-gray-900 text-gray-100">
+							<div class="flex items-center justify-between px-4 py-1 bg-gray-800 border-b border-gray-700 text-xs">
+								<button class="flex items-center gap-1 text-gray-300 hover:text-white transition cursor-pointer bg-gray-705 px-2 py-0.5 text-sm" title="Copy AQL query to clipboard" type="button"><span x-text="copiers['aql-copy'] ? 'Copied!' : 'Copy'"></span></button>
+							</div>
+							<div class="relative flex flex-1 overflow-hidden" style="min-height: 190px;">
+								<!-- Numbers side column -->
+								<div class="hidden sm:flex flex-col items-end select-none pr-3 pl-4 py-3 bg-gray-950 text-gray-600 font-mono text-sm leading-6 border-r border-gray-800 text-right min-w-10">
+									<div class="whitespace-pre" x-text="getLineNumbers()"></div>
+								</div><!-- Edit workspace block -->
+								<div class="relative flex-1 overflow-hidden">
+									<!-- Highlighters -->
+									<pre class="absolute inset-0 m-0 px-4 py-3 font-mono text-sm leading-6 tracking-normal select-none pointer-events-none overflow-auto whitespace-pre-wrap break-all whitespace-pre editor-font" x-html="aqlHighlighted + '\n'" x-ref="preAql"></pre><!-- Actual interactive overlays -->
+									<textarea class="absolute inset-0 m-0 px-4 py-3 font-mono text-sm leading-6 tracking-normal border-0 outline-none resize-none bg-transparent text-transparent caret-green-400 overflow-auto w-full h-full whitespace-pre-wrap break-all whitespace-pre editor-font" id="aql-query-textarea" placeholder="FOR d IN users LIMIT 25 RETURN d" spellcheck="false" style="WebkitTextFillColor: transparent;" title="Use Ctrl + / to comment current line" x-model="queryText"></textarea>
+								</div>
+							</div>
+						</div>
+					</div><!-- Parameters Bindings & Actions -->
+					<div class="grid grid-cols-1 md:grid-cols-12 gap-2">
+						<div class="md:col-span-8 flex flex-col">
+							<div class="flex items-center justify-between mb-1.5 flex-wrap">
+								<span class="text-sm font-bold text-gray-400 uppercase r">Bind Variables (JSON)</span>
+								<template x-if="bindVarsError">
+									<span class="text-sm text-red-400 font-medium truncate max-w-48" x-text="bindVarsError"></span>
+								</template>
+							</div>
+							<div class="relative flex flex-col border border-gray-700 overflow-hidden bg-gray-900 text-gray-100 flex-1">
+								<div class="relative flex" style="min-height: 64px;">
+									<pre class="absolute inset-0 m-0 px-4 py-3 font-mono text-xs leading-5 tracking-normal select-none pointer-events-none overflow-auto whitespace-pre-wrap break-all whitespace-pre editor-font" x-html="bindVarsHighlighted" x-ref="preJsonBind"></pre>
+									<textarea class="absolute inset-0 m-0 px-4 py-3 font-mono text-xs leading-5 tracking-normal border-0 outline-none resize-none bg-transparent text-transparent caret-green-400 overflow-auto focus:ring-0 focus:outline-none w-full h-full whitespace-pre-wrap break-all whitespace-pre editor-font" id="bind-vars-textarea" placeholder='{\n "status": "active"\n}' spellcheck="false" style="WebkitTextFillColor: transparent;" x-model="bindVarsText"></textarea>
+								</div>
+							</div>
+						</div><!-- Operations Buttons Panel -->
+						<div class="md:col-span-4 flex flex-col justify-end gap-2">
+							<div class="flex gap-2">
+								<button class="flex-1 py-1 text-xs bg-gray-700 hover:bg-gray-650 border border-gray-600 text-gray-300 font-medium cursor-pointer transition" title="Reset all editor fields">Clear</button> <button class="flex-1 py-1 text-xs bg-gray-700 hover:bg-gray-650 border border-gray-600 text-gray-300 font-medium cursor-pointer transition" title="Trim trailing whitespace from each line">Trim</button> <button class="flex-1 py-1 text-xs bg-yellow-700 hover:bg-yellow-600 border border-yellow-600 text-yellow-100 font-medium cursor-pointer transition" title="Edit a document by its _id (Ctrl+D)"><i class="w-3 h-3 inline-block align-text-top" data-lucide="file-edit"></i> Edit Doc</button>
+							</div><button class="w-full py-2 text-xs bg-blue-600 hover:bg-blue-500 disabled:opacity-55 text-white font-bold cursor-pointer flex items-center justify-center gap-2 transition" title="Run the AQL query against the active database (Ctrl+Enter)" type="button">
 							<template x-if="isQueryRunning">
-								<div class="text-center py-16 text-gray-400 space-y-2 select-none">
-									<i data-lucide="refresh-cw" class="w-8 h-8 animate-spin mx-auto text-green-500"></i>
-									<p class="text-xs font-medium">Running database search operation...</p>
+								<div class="flex items-center gap-2">
+									<i class="w-3 h-3 animate-spin" data-lucide="refresh-cw"></i> <span>RUNNING ...</span>
 								</div>
 							</template>
-
-							<!-- 3. Error state responses -->
-							<template x-if="queryResult && queryResult.error">
-								<div class="p-4 bg-red-950/20 border border-red-900/50 text-gray-105 select-all font-mono text-xs whitespace-pre-wrap  select-all">
-									<div class="flex items-center gap-1 text-red-450 font-mono font-bold uppercase mb-2">
-										<i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
-										AQL Query Compilation Error
-									</div>
-									<span x-text="queryResult.errorMessage"></span>
+							<template x-if="!isQueryRunning">
+								<div class="flex items-center gap-2">
+									<i class="w-3 h-3 fill-current" data-lucide="play"></i> <span>EXECUTE (CTRL+ENTER)</span>
 								</div>
+							</template></button>
+						</div>
+					</div>
+				</div><!-- Output Results Viewer Card -->
+				<div class="bg-gray-800 border border-gray-700 p-3 min-h-64 flex flex-col gap-2" id="results-viewer-card">
+					<div class="flex items-center justify-between border-b border-gray-700 pb-2 flex-wrap gap-2 bg-gray-800">
+						<div class="flex items-center gap-2">
+							<h3 class="text-xs font-bold text-white uppercase">AQL Results</h3>
+							<template x-if="queryResult && !queryResult.error">
+								<span class="text-sm text-gray-400 font-mono">Returned: <strong class="text-green-400" x-text="queryResult.result ? queryResult.result.length : 0"></strong> docs</span>
+								<template x-if="queryResult.extra && queryResult.extra.stats">
+									<span class="text-sm text-gray-400 font-mono"><span class="ml-2">Time: <strong class="text-green-400" x-text="queryResult?.extra?.stats?.executionTime?.toFixed(2) + 's'"></strong></span></span>
+								</template>
 							</template>
-
-							<!-- 4. Success but No matches found -->
-							<template x-if="queryResult && !queryResult.error && queryResult.result && getFilteredResults().length === 0">
-								<div class="text-center py-16 text-gray-500 space-y-1.5 select-none">
-									<i data-lucide="file-json" class="w-8 h-8 mx-auto text-gray-600"></i>
-									<p class="text-xs font-medium text-gray-400">Zero Query Matches Returned</p>
-									<p class="text-sm">Adjust bind variables or schema parameters and run query again.</p>
-								</div>
+						</div><!-- Table filter text search -->
+						<template x-if="queryResult && !queryResult.error && queryResult.result && queryResult.result.length &gt; 0">
+							<div class="relative bg-gray-900 border border-gray-700 w-full sm:w-56">
+								<span class="absolute left-2.5 top-2 text-gray-500 pointer-events-none"><i class="w-3 h-3" data-lucide="search"></i></span> <input class="w-full bg-transparent pl-7 pr-7 py-1 outline-none text-gray-200 text-xs focus:ring-1 focus:ring-green-500" placeholder="Filter records..." type="text" x-model="outputSearch"> <button class="absolute right-2 top-1.5 text-gray-500 hover:text-white cursor-pointer" x-show="outputSearch"><i class="w-3 h-3" data-lucide="x"></i></button>
+							</div>
+						</template><!-- New Doc button -->
+						<template x-if="activeConnection">
+							<button class="px-2 py-0.5 text-sm font-bold uppercase bg-green-700 hover:bg-green-600 text-white border border-green-600 cursor-pointer transition" title="Create a new document via upsert">New Doc</button>
+						</template><!-- Tabs Controls picker -->
+						<div class="flex gap-1 bg-gray-900 p-0.5 border border-gray-700 text-xs" x-data='{hotkeys: {table: "B", json: "J", yaml: "Y", cards: "M"}}'>
+							<template x-for="tab in ['table', 'json', 'yaml', 'cards']">
+								<button x-text="tab"></button>
 							</template>
-
-							<!-- 5. Matches Loop rendering -->
-							<template x-if="queryResult && !queryResult.error && queryResult.result && getFilteredResults().length > 0">
-								<div class="flex-1">
-
-									<!-- TAB 1: Dynamic Table Grid results table -->
-									<div x-show="outputTab === 'table'" class="overflow-x-auto max-h-[35rem] border border-gray-700 ">
-										<table class="w-full text-left text-sm border-collapse bg-gray-900/40">
-											<thead>
-												<tr class="bg-gray-900 sticky top-0 z-10 border-b border-gray-700">
-													<th class="p-2 font-bold text-gray-450 text-sm w-10 text-center">No.</th>
-													<th class="p-2 font-bold text-gray-450 text-sm text-right w-20">Actions</th>
-													<template x-for="colName in getTableHeaders(getFilteredResults())">
-														<th
-															class="p-2 font-bold text-gray-350 text-sm cursor-pointer hover:bg-gray-800 transition select-none"
-															:class="{
-																'text-green-300 bg-gray-900/50': ['_id', '_key', '_from', '_to', '_rev'].includes(colName),
-																'bg-gray-800': sortCol === colName
-															}"
-															@click="sortCol === colName ? sortDir = (sortDir === 'asc' ? 'desc' : 'asc') : (sortCol = colName, sortDir = 'asc')"
-														>
-															<div class="flex items-center justify-between">
-																<span x-text="colName"></span>
-																<span class="ml-1 text-gray-500" x-show="sortCol === colName">
-																	<i x-show="sortDir === 'asc'" data-lucide="chevron-up" class="w-3 h-3"></i>
-																	<i x-show="sortDir === 'desc'" data-lucide="chevron-down" class="w-3 h-3"></i>
-																</span>
-															</div>
-														</th>
-													</template>
-												</tr>
-											</thead>
-											<tbody>
-												<template x-for="(item, idx) in getFilteredResults()" :key="idx">
-													<tr class="border-b border-gray-750 hover:bg-gray-700 bg-gray-800/10 transition">
-														<td class="p-1.5 font-mono text-center text-gray-500 border-r border-gray-700/50" x-text="idx + 1"></td>
-
-														<!-- Actions -->
-														<td class="p-1.5 text-right">
-															<div class="flex justify-end gap-1 items-center">
-																<template x-if="item && item._id">
-																	<button
-																		@click="handleOpenDocumentEditor(item)"
-																		class="px-2 py-0.5 text-sm bg-green-950/60 hover:bg-green-900 text-green-300 border border-green-900/50 hover:text-white cursor-pointer transition"
-																	>
-																		Edit
-																	</button>
-																</template>
-																<template x-if="item && !item._id">
-																	<button
-																		@click="handleOpenDocumentEditor(item)"
-																		class="px-2 py-0.5 text-sm bg-gray-700 hover:bg-gray-600 text-gray-300 border border-gray-600 transition"
-																		title="View custom outputs results row"
-																	>
-																		View
-																	</button>
-																</template>
-
-																<template x-if="item && item._id">
-																	<button
-																		@click="handleDeleteDocument(item._id)"
-																		class="p-0.5 text-red-400 hover:text-red-200 transition cursor-pointer"
-																		title="Delete document item"
-																	> Delete
-																	</button>
-																</template>
-															</div>
-														</td>
-
-														<!-- Inside cells loop -->
-														<template x-for="header in getTableHeaders(getFilteredResults())">
-															<td class="p-1.5 font-mono truncate max-w-xs">
-																<template x-if="item[header] === null || item[header] === undefined">
-																	<span class="text-gray-600 font-mono text-xs">null</span>
-																</template>
-																<template x-if="typeof item[header] === 'boolean'">
-																	<span :class="`px-1 py-0.5 font-mono text-sm font-medium ${item[header] ? 'bg-green-950/50 text-green-300 border border-green-900/40' : 'bg-red-955/50 text-red-300 border border-red-900/40'}`" x-text="item[header] ? 'true' : 'false'"></span>
-																</template>
-																<template x-if="typeof item[header] === 'number'">
-																	<span class="text-green-400 font-mono font-medium" x-text="item[header]"></span>
-																</template>
-																<template x-if="typeof item[header] === 'object' && item[header] !== null">
-																	<span class="text-gray-440 text-gray-400 font-mono text-sm max-w-xs truncate" :title="JSON.stringify(item[header])" x-text="Array.isArray(item[header]) ? `[${item[header].length} items]` : '{...}'"></span>
-																</template>
-																<template x-if="typeof item[header] !== 'object' && typeof item[header] !== 'boolean' && typeof item[header] !== 'number' && item[header] !== null && item[header] !== undefined">
-																	<span class="truncate max-w-48 block" :title="String(item[header])" x-text="String(item[header])"></span>
-																</template>
-															</td>
+						</div>
+					</div><!-- Terminal Output dynamic rendering container -->
+					<div class="flex-1 flex flex-col justify-center min-h-[220px]">
+						<!-- 1. Idle mode empty state -->
+						<template x-if="!queryResult && !isQueryRunning">
+							<div class="text-center py-16 text-gray-500 space-y-2 select-none">
+								<i class="w-9 h-9 mx-auto text-gray-600" data-lucide="code"></i>
+								<p class="text-xs font-medium text-gray-450 text-gray-405">Console Terminal Idle</p>
+								<p class="text-sm max-w-xs mx-auto">Enter an Arango Query Language template query and click Execute to view documents</p>
+							</div>
+						</template><!-- 2. Loading running states -->
+						<template x-if="isQueryRunning">
+							<div class="text-center py-16 text-gray-400 space-y-2 select-none">
+								<i class="w-8 h-8 animate-spin mx-auto text-green-500" data-lucide="refresh-cw"></i>
+								<p class="text-xs font-medium">Running database search operation...</p>
+							</div>
+						</template><!-- 3. Error state responses -->
+						<template x-if="queryResult && queryResult.error">
+							<div class="p-4 bg-red-950/20 border border-red-900/50 text-gray-105 select-all font-mono text-xs whitespace-pre-wrap select-all">
+								<div class="flex items-center gap-1 text-red-450 font-mono font-bold uppercase mb-2">
+									<i class="w-4 h-4 shrink-0" data-lucide="alert-triangle"></i> AQL Query Compilation Error
+								</div><span x-text="queryResult.errorMessage"></span>
+							</div>
+						</template><!-- 4. Success but No matches found -->
+						<template x-if="queryResult && !queryResult.error && queryResult.result && getFilteredResults().length === 0">
+							<div class="text-center py-16 text-gray-500 space-y-1.5 select-none">
+								<i class="w-8 h-8 mx-auto text-gray-600" data-lucide="file-json"></i>
+								<p class="text-xs font-medium text-gray-400">Zero Query Matches Returned</p>
+								<p class="text-sm">Adjust bind variables or schema parameters and run query again.</p>
+							</div>
+						</template><!-- 5. Matches Loop rendering -->
+						<template x-if="queryResult && !queryResult.error && queryResult.result && getFilteredResults().length &gt; 0">
+							<div class="flex-1">
+								<!-- TAB 1: Dynamic Table Grid results table -->
+								<div class="overflow-x-auto max-h-[35rem] border border-gray-700" x-show="outputTab === 'table'">
+									<template x-for="colName in getTableHeaders(getFilteredResults())"></template>
+									<template x-for="(item, idx) in getFilteredResults()"></template>
+									<template x-for="header in getTableHeaders(getFilteredResults())"></template>
+									<table class="w-full text-left text-sm border-collapse bg-gray-900/40">
+										<thead>
+											<tr class="bg-gray-900 sticky top-0 z-10 border-b border-gray-700">
+												<th class="p-2 font-bold text-gray-450 text-sm w-10 text-center">No.</th>
+												<th class="p-2 font-bold text-gray-450 text-sm text-right w-20">Actions</th>
+												<th class="p-2 font-bold text-gray-350 text-sm cursor-pointer hover:bg-gray-800 transition select-none">
+													<div class="flex items-center justify-between">
+														<span x-text="colName"></span> <span class="ml-1 text-gray-500" x-show="sortCol === colName"><i class="w-3 h-3" data-lucide="chevron-up" x-show="sortDir === 'asc'"></i> <i class="w-3 h-3" data-lucide="chevron-down" x-show="sortDir === 'desc'"></i></span>
+													</div>
+												</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr class="border-b border-gray-750 hover:bg-gray-700 bg-gray-800/10 transition">
+												<td class="p-1.5 font-mono text-center text-gray-500 border-r border-gray-700/50" x-text="idx + 1"></td><!-- Actions -->
+												<td class="p-1.5 text-right">
+													<div class="flex justify-end gap-1 items-center">
+														<template x-if="item && item._id">
+															<button class="px-2 py-0.5 text-sm bg-green-950/60 hover:bg-green-900 text-green-300 border border-green-900/50 hover:text-white cursor-pointer transition">Edit</button>
 														</template>
-													</tr>
-												</template>
-											</tbody>
-										</table>
+														<template x-if="item && !item._id">
+															<button class="px-2 py-0.5 text-sm bg-gray-700 hover:bg-gray-600 text-gray-300 border border-gray-600 transition" title="View custom outputs results row">View</button>
+														</template>
+														<template x-if="item && item._id">
+															<button class="p-0.5 text-red-400 hover:text-red-200 transition cursor-pointer" title="Delete document item">Delete</button>
+														</template>
+													</div>
+												</td><!-- Inside cells loop -->
+												<td class="p-1.5 font-mono truncate max-w-xs">
+													<template x-if="item[header] === null || item[header] === undefined">
+														<span class="text-gray-600 font-mono text-xs">null</span>
+													</template>
+													<template x-if="typeof item[header] === 'boolean'">
+														<span x-text="item[header] ? 'true' : 'false'"></span>
+													</template>
+													<template x-if="typeof item[header] === 'number'">
+														<span class="text-green-400 font-mono font-medium" x-text="item[header]"></span>
+													</template>
+													<template x-if="typeof item[header] === 'object' && item[header] !== null">
+														<span class="text-gray-440 text-gray-400 font-mono text-sm max-w-xs truncate" x-text="Array.isArray(item[header]) ? `[${item[header].length} items]` : '{...}'"></span>
+													</template>
+													<template x-if="typeof item[header] !== 'object' && typeof item[header] !== 'boolean' && typeof item[header] !== 'number' && item[header] !== null && item[header] !== undefined">
+														<span class="truncate max-w-48 block" x-text="String(item[header])"></span>
+													</template>
+												</td>
+											</tr>
+										</tbody>
+									</table>
+								</div><!-- TAB 2: Text JSON raw view -->
+								<template x-if="outputTab === 'json'">
+									<div class="bg-gray-950 border border-gray-800 p-4 font-mono text-xs whitespace-pre-wrap max-h-[35rem] overflow-y-auto select-all">
+										<pre x-html="window.highlighter.highlightJSON(stringifyContent(getFilteredResults(), 'json'))"></pre>
 									</div>
-
-									<!-- TAB 2: Text JSON raw view -->
-									<template x-if="outputTab === 'json'">
-										<div class="bg-gray-950 border border-gray-800 p-4 font-mono text-xs whitespace-pre-wrap max-h-[35rem] overflow-y-auto  select-all">
-											<pre x-html="window.highlighter.highlightJSON(stringifyContent(getFilteredResults(), 'json'))"></pre>
-										</div>
-									</template>
-
-									<!-- TAB 3: Text YAML representation view -->
-									<template x-if="outputTab === 'yaml'">
-										<div class="bg-gray-950 border border-gray-800 p-4 font-mono text-xs whitespace-pre-wrap max-h-[35rem] overflow-y-auto  select-all">
-											<pre x-html="window.highlighter.highlightYAML(stringifyContent(getFilteredResults(), 'yaml'))"></pre>
-										</div>
-									</template>
-
-									<!-- TAB 4: Visual Card List layout -->
-									<template x-if="outputTab === 'cards'">
-										<div class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[35rem] overflow-y-auto pr-1">
-										<template x-for="(item, idx) in getFilteredResults()" :key="idx">
-											<div
-												@click="handleOpenDocumentEditor(item)"
-												class="bg-gray-900 border border-gray-700 hover:border-gray-500 p-3 cursor-pointer hover:bg-gray-750/50 transition flex flex-col justify-between"
-											>
+								</template><!-- TAB 3: Text YAML representation view -->
+								<template x-if="outputTab === 'yaml'">
+									<div class="bg-gray-950 border border-gray-800 p-4 font-mono text-xs whitespace-pre-wrap max-h-[35rem] overflow-y-auto select-all">
+										<pre x-html="window.highlighter.highlightYAML(stringifyContent(getFilteredResults(), 'yaml'))"></pre>
+									</div>
+								</template><!-- TAB 4: Visual Card List layout -->
+								<template x-if="outputTab === 'cards'">
+									<div class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[35rem] overflow-y-auto pr-1">
+										<template x-for="(item, idx) in getFilteredResults()">
+											<div class="bg-gray-900 border border-gray-700 hover:border-gray-500 p-3 cursor-pointer hover:bg-gray-750/50 transition flex flex-col justify-between">
 												<div>
 													<div class="flex items-center justify-between gap-2 border-b border-gray-800 pb-1.5 mb-2">
-														<span class="text-sm font-bold text-green-400 font-mono" x-text="item && item._id ? item._id : `Item #${idx + 1}`"></span>
-														<span class="text-sm text-gray-500 font-mono" x-show="item && item._rev" x-text="'Rev: ' + item._rev"></span>
-													</div>
-
-													<!-- Dynamic pre truncated clean render -->
-													<pre class="text-sm text-gray-300 font-mono overflow-x-auto pb-1.5  whitespace-pre" x-text="
-														stringifyContent(
-															Object.entries(item || {}).reduce((acc, [key, val]) => {
-																if (!['_id', '_key', '_from', '_to', '_rev'].includes(key)) {
-																	acc[key] = val;
-																}
-																return acc;
-															}, {}), 'json'
-														)
-													"></pre>
+														<span class="text-sm font-bold text-green-400 font-mono" x-text="item && item._id ? item._id : `Item #${idx + 1}`"></span> <span class="text-sm text-gray-500 font-mono" x-show="item && item._rev" x-text="'Rev: ' + item._rev"></span>
+													</div><!-- Dynamic pre truncated clean render -->
+													<pre class="text-sm text-gray-300 font-mono overflow-x-auto pb-1.5 whitespace-pre" x-text=" stringifyContent( Object.entries(item || {}).reduce((acc, [key, val]) =&gt; { if (!['_id', '_key', '_from', '_to', '_rev'].includes(key)) { acc[key] = val; } return acc; }, {}), 'json' )"></pre>
 												</div>
 											</div>
-									</template>
-								</div></template>
-
+										</template>
+									</div>
+								</template>
 							</div>
 						</template>
-
-						</div>
-					</div>
-				</div>
-			</main>
-
-			<!-- FOOTER INFO BAR -->
-			<footer class="hidden border-t border-gray-700 bg-gray-950 py-4 mt-8 text-center text-xs text-gray-500 font-mono">
-			</footer>
-
-			<!-- SNIPPETS SAVING POPUP MODAL -->
-			<div
-				x-show="isSavingSnippetModalOpen"
-				class="fixed inset-0 z-50 flex items-center justify-center p-4 "
-				style="display: none;"
-			>
-				<div class="absolute inset-0 bg-gray-950/80 " @click="isSavingSnippetModalOpen = false"></div>
-				<div class="bg-gray-800 border border-gray-700 max-w-sm w-full p-4 relative z-10 ">
-					<h3 class="text-xs font-bold text-white mb-2 uppercase  flex items-center gap-1">
-						<i data-lucide="bookmark" class="w-4 h-4 text-green-400"></i>
-						Save AQL Query Snippet
-					</h3>
-					<p class="text-sm text-gray-400 mb-4 ">Provide an identifier key tag name for your active query text to hold inside browser persistent local storage profiles.</p>
-
-					<input
-						type="text"
-						x-model="saveSnippetName"
-						class="w-full bg-gray-900 border border-gray-705 px-2 py-1 text-xs text-gray-200 outline-none focus:border-green-500 transition mb-4 border border-gray-700 font-medium"
-						placeholder="e.g. Find Active Roles"
-						@keydown.enter="handleSaveSnippet"
-					/>
-
-					<div class="flex justify-end gap-2 text-xs">
-						<button
-							@click="isSavingSnippetModalOpen = false"
-							class="px-3 py-1 bg-gray-700 hover:bg-gray-650 text-xs font-bold text-gray-300 cursor-pointer"
-						>
-							Cancel
-						</button>
-						<button
-							@click="handleSaveSnippet"
-							:disabled="!saveSnippetName.trim()"
-							class="px-3 py-1 bg-green-600 hover:bg-green-500 disabled:opacity-50 text-xs font-bold text-white cursor-pointer transition "
-						>
-							Save
-						</button>
 					</div>
 				</div>
 			</div>
-
-			<!-- INTERACTIVE CORS INFORMATION POPOVER -->
-			<div
-				x-show="isCORSInfoOpen"
-				class="fixed inset-0 z-50 flex items-center justify-center p-4"
-				style="display: none;"
-			>
-				<div class="absolute inset-0 bg-gray-950/80 " @click="isCORSInfoOpen = false"></div>
-				<div class="bg-gray-800 border border-gray-700 max-w-lg w-full p-4 relative z-10  flex flex-col gap-2">
-					<div class="flex items-center justify-between border-b border-gray-700 pb-2">
-						<h3 class="text-xs font-bold text-white uppercase flex items-center gap-1">
-							<i data-lucide="help-circle" class="w-4 h-4 text-yellow-400"></i>
-							ArangoDB Connection CORS Settings Guide
-						</h3>
-						<button @click="isCORSInfoOpen = false" class="text-gray-400 hover:text-white cursor-pointer">
-							<i data-lucide="x" class="w-4 h-4"></i>
-						</button>
-					</div>
-
-					<div class="text-xs text-gray-300 space-y-3 ">
-						<p>ArangoDB blocks server requests made from external domains (like this preview origin) by default unless cross-origin resource sharing (CORS) header configuration is set.</p>
-
-						<div class="p-2 bg-yellow-950/30 border border-yellow-900/50 text-yellow-200">
-							<p class="font-bold">If you see "Redirect is not allowed for a preflight request":</p>
-							<p class="mt-1">Your server is redirecting HTTP to HTTPS (or to another URL), which violates CORS preflight rules. <strong>Switch Connection Mode to "Proxy (CORS Bypass)"</strong> above — the proxy forwards requests server-to-server, bypassing browser CORS entirely.</p>
-						</div>
-
-						<p class="font-medium text-white">How to enable CORS credentials in arangod.conf Configuration File:</p>
-						<div class="p-2 bg-gray-950 border border-gray-800 font-mono text-sm text-gray-300 space-y-1">
-							<p class="text-gray-550 text-gray-500"># Under [http] section inside arangod.conf:</p>
-							<p>trusted-origin = <span class="text-green-400" x-text="window.location.origin"></span></p>
-							<p class="text-gray-540 text-gray-500"># Or bypass globally for local sandboxes (highly recommended for local development):</p>
-							<p>trusted-origin = *</p>
-						</div>
-
-						<p class="font-medium text-white">Alternatively, start ArangoDB daemon locally with parameters:</p>
-						<div class="p-2 bg-gray-950 border border-gray-800 font-mono text-sm text-green-300 break-words leading-normal select-all">
-							arangod --http.trusted-origin="*"
-						</div>
-
-						<p class="text-sm text-gray-400">After adjusting configurations, restart the ArangoDB daemon service and try Connecting again.</p>
-					</div>
-
-					<div class="flex justify-end mt-1">
-						<button
-							@click="isCORSInfoOpen = false"
-							class="px-4 py-1 bg-green-600 hover:bg-green-500 text-xs font-bold text-white cursor-pointer"
-						>
-							Got it
-						</button>
-					</div>
+		</main><!-- FOOTER INFO BAR -->
+		<footer class="hidden border-t border-gray-700 bg-gray-950 py-4 mt-8 text-center text-xs text-gray-500 font-mono"></footer><!-- SNIPPETS SAVING POPUP MODAL -->
+		<div class="fixed inset-0 z-50 flex items-center justify-center p-4" style="display: none;" x-show="isSavingSnippetModalOpen">
+			<div class="absolute inset-0 bg-gray-950/80"></div>
+			<div class="bg-gray-800 border border-gray-700 max-w-sm w-full p-4 relative z-10">
+				<h3 class="text-xs font-bold text-white mb-2 uppercase flex items-center gap-1"><i class="w-4 h-4 text-green-400" data-lucide="bookmark"></i> Save AQL Query Snippet</h3>
+				<p class="text-sm text-gray-400 mb-4">Provide an identifier key tag name for your active query text to hold inside browser persistent local storage profiles.</p><input class="w-full bg-gray-900 border border-gray-705 px-2 py-1 text-xs text-gray-200 outline-none focus:border-green-500 transition mb-4 border border-gray-700 font-medium" placeholder="e.g. Find Active Roles" type="text" x-model="saveSnippetName">
+				<div class="flex justify-end gap-2 text-xs">
+					<button class="px-3 py-1 bg-gray-700 hover:bg-gray-650 text-xs font-bold text-gray-300 cursor-pointer">Cancel</button> <button class="px-3 py-1 bg-green-600 hover:bg-green-500 disabled:opacity-50 text-xs font-bold text-white cursor-pointer transition">Save</button>
 				</div>
 			</div>
-
-			<!-- DOCUMENT EXPLORER / EDIT SLATE DRAWER SHEETS -->
-			<div
-				x-show="isEditDrawerOpen"
-				class="fixed inset-0 z-50 flex justify-end"
-				style="display: none;"
-			>
-				<!-- Backdrop -->
-				<div
-					x-show="isEditDrawerOpen"
-					x-transition:enter="transition ease-out duration-300"
-					x-transition:enter-start="opacity-0"
-					x-transition:enter-end="opacity-100"
-					x-transition:leave="transition ease-in duration-200"
-					x-transition:leave-start="opacity-100"
-					x-transition:leave-end="opacity-0"
-					class="absolute inset-0 bg-gray-950/80 "
-					@click="isEditDrawerOpen = false"
-				></div>
-
-				<!-- Sheet drawer panel -->
-				<div
-					x-show="isEditDrawerOpen"
-					x-transition:enter="transition ease-out duration-300 transform"
-					x-transition:enter-start="translate-x-full"
-					x-transition:enter-end="translate-x-0"
-					x-transition:leave="transition ease-in duration-200 transform"
-					x-transition:leave-start="translate-x-0"
-					x-transition:leave-end="translate-x-full"
-					class="relative w-full max-w-6xl bg-gray-805 bg-gray-800 border-l border-gray-700 h-full flex flex-col  z-20"
-				>
-					<!-- Title header -->
-					<div class="p-4 border-b border-gray-700 bg-gray-805 flex items-center justify-between">
-						<div class="flex items-center gap-2">
-							<div class="bg-green-950/85 border border-green-900/60 p-1.5 rounded">
-								<i data-lucide="database" class="w-4 h-4 text-green-400"></i>
-							</div>
-							<div class="min-w-0">
-								<h3 class="text-xs font-bold text-white flex items-center gap-1 leading-none uppercase">
-									Document Explorer & Editor
-								</h3>
-								<code class="text-sm text-green-400 font-mono mt-1 block truncate max-w-sm" x-text="selectedDocument ? (selectedDocument._id || 'AQL Record item') : ''"></code>
-							</div>
-						</div>
-
-						<!-- Format conversions -->
-						<div class="flex items-center">
-							<div class="flex bg-gray-900 p-0.5 border border-gray-700 mr-2">
-								<button
-									@click="handleToggleDocFormat('json')"
-									:class="`px-2 py-0.5 text-sm font-bold uppercase transition ${
-										docFormat === 'json' ? 'bg-green-900/80 text-green-200' : 'text-gray-500 hover:text-gray-300'
-									}`"
-								>
-									json
-								</button>
-								<button
-									@click="handleToggleDocFormat('yaml')"
-									:class="`px-2 py-0.5 text-sm font-bold uppercase transition ${
-										docFormat === 'yaml' ? 'bg-green-900/80 text-green-200' : 'text-gray-505 text-gray-400 hover:text-gray-300'
-									}`"
-								>
-									yaml
-								</button>
-							</div>
-
-							<button
-								@click="isEditDrawerOpen = false"
-								class="p-1 px-1 hover:bg-gray-700 text-gray-400 hover:text-white cursor-pointer"
-							>
-								<i data-lucide="x" class="w-4 h-4"></i>
-							</button>
-						</div>
+		</div><!-- INTERACTIVE CORS INFORMATION POPOVER -->
+		<div class="fixed inset-0 z-50 flex items-center justify-center p-4" style="display: none;" x-show="isCORSInfoOpen">
+			<div class="absolute inset-0 bg-gray-950/80"></div>
+			<div class="bg-gray-800 border border-gray-700 max-w-lg w-full p-4 relative z-10 flex flex-col gap-2">
+				<div class="flex items-center justify-between border-b border-gray-700 pb-2">
+					<h3 class="text-xs font-bold text-white uppercase flex items-center gap-1"><i class="w-4 h-4 text-yellow-400" data-lucide="help-circle"></i> ArangoDB Connection CORS Settings Guide</h3><button class="text-gray-400 hover:text-white cursor-pointer"><i class="w-4 h-4" data-lucide="x"></i></button>
+				</div>
+				<div class="text-xs text-gray-300 space-y-3">
+					<p>ArangoDB blocks server requests made from external domains (like this preview origin) by default unless cross-origin resource sharing (CORS) header configuration is set.</p>
+					<div class="p-2 bg-yellow-950/30 border border-yellow-900/50 text-yellow-200">
+						<p class="font-bold">If you see "Redirect is not allowed for a preflight request":</p>
+						<p class="mt-1">Your server is redirecting HTTP to HTTPS (or to another URL), which violates CORS preflight rules. <strong>Switch Connection Mode to "Proxy (CORS Bypass)"</strong> above — the proxy forwards requests server-to-server, bypassing browser CORS entirely.</p>
 					</div>
-
-					<!-- Document sub metadata stats -->
-					<div class="px-4 py-1 bg-gray-900 text-gray-400 border-b border-gray-750 flex flex-wrap gap-x-4 gap-y-0.5 text-sm font-mono  select-all">
-						<span>_key: <strong class="text-gray-200" x-text="selectedDocument ? (selectedDocument._key || 'n/a') : 'n/a'"></strong></span>
-						<template x-if="selectedDocument && selectedDocument._from">
-							<span x-text="'_from: ' + selectedDocument._from"></span>
-						</template>
-						<template x-if="selectedDocument && selectedDocument._to">
-							<span x-text="'_to: ' + selectedDocument._to"></span>
-						</template>
-						<template x-if="selectedDocument && selectedDocument._rev">
-							<span x-text="'_rev: ' + selectedDocument._rev"></span>
-						</template>
+					<p class="font-medium text-white">How to enable CORS credentials in arangod.conf Configuration File:</p>
+					<div class="p-2 bg-gray-950 border border-gray-800 font-mono text-sm text-gray-300 space-y-1">
+						<p class="text-gray-550 text-gray-500"># Under [http] section inside arangod.conf:</p>
+						<p>trusted-origin = <span class="text-green-400" x-text="window.location.origin"></span></p>
+						<p class="text-gray-540 text-gray-500"># Or bypass globally for local sandboxes (highly recommended for local development):</p>
+						<p>trusted-origin = *</p>
 					</div>
-
-					<!-- Editor area workspace -->
-					<div class="flex-1 overflow-y-auto p-4 space-y-3.5">
-						<template x-if="drawerMessage">
-							<div :class="`p-3 border flex gap-2 ${
-								drawerMessage.type === 'success'
-									? 'bg-green-950/20 border-green-900/40 text-green-300'
-									: 'bg-red-950/20 border-red-900/40 text-red-300'
-							}`">
-								<i :data-lucide="drawerMessage.type === 'success' ? 'check-circle-2' : 'alert-triangle'" :class="`w-4 h-4 shrink-0 ${drawerMessage.type === 'success' ? 'text-green-400' : 'text-red-400'}`"></i>
-								<span class="text-sm leading-tight" x-text="drawerMessage.text"></span>
-							</div>
-						</template>
-
-						<div class="flex flex-col h-full">
-							<div class="flex items-center justify-between mb-1.5 flex-wrap">
-								<span class="text-sm font-bold text-gray-400 uppercase">Document Body Data Payload</span>
-								<template x-if="selectedDocument && selectedDocument._id">
-									<span class="text-sm bg-green-950/60 text-green-300 border border-green-900/40 px-1 py-0.5 font-bold">
-										Durable cloud database sync enabled
-									</span>
-								</template>
-								<template x-if="selectedDocument && !selectedDocument._id">
-									<span class="text-sm bg-yellow-950 text-yellow-300 border border-yellow-900/40 px-1 py-0.5 font-bold flex items-center gap-1">
-										<i data-lucide="alert-triangle" class="w-3 h-3 text-yellow-450"></i> Custom AQL projection (Read Only)
-									</span>
-								</template>
-							</div>
-
-							<!-- payload overlay editor -->
-							<div class="relative flex flex-col border border-gray-705 overflow-hidden bg-gray-900 text-gray-100 flex-1 min-h-72 mb-4 border border-gray-700">
-								<div class="relative flex-1 py-1" style="min-height: 330px;">
-									<!-- Highlight outputs -->
-									<pre
-										x-ref="preDocPayload"
-										class="absolute inset-0 m-0 px-4 py-3 font-mono text-xs leading-5 tracking-normal select-none pointer-events-none overflow-auto whitespace-pre-wrap break-all whitespace-pre editor-font"
-										x-html="docHighlighted"
-									></pre>
-
-									<textarea
-										id="drawer-document-editor"
-										x-model="docEditText"
-										@scroll="syncScroll('drawer-document-editor', $refs.preDocPayload)"
-										@keydown.tab="handleTabIndent"
-										:readonly="selectedDocument && !selectedDocument._id"
-										spellcheck="false"
-										class="absolute inset-0 m-0 px-4 py-3 font-mono text-xs leading-5 tracking-normal border-0 outline-none resize-none bg-transparent text-transparent caret-green-400 overflow-auto focus:ring-0 focus:outline-none w-full h-full whitespace-pre-wrap break-all whitespace-pre editor-font"
-										style="WebkitTextFillColor: transparent;"
-									></textarea>
-								</div>
-							</div>
+					<p class="font-medium text-white">Alternatively, start ArangoDB daemon locally with parameters:</p>
+					<div class="p-2 bg-gray-950 border border-gray-800 font-mono text-sm text-green-300 break-words leading-normal select-all">
+						arangod --http.trusted-origin="*"
+					</div>
+					<p class="text-sm text-gray-400">After adjusting configurations, restart the ArangoDB daemon service and try Connecting again.</p>
+				</div>
+				<div class="flex justify-end mt-1">
+					<button class="px-4 py-1 bg-green-600 hover:bg-green-500 text-xs font-bold text-white cursor-pointer">Got it</button>
+				</div>
+			</div>
+		</div><!-- DOCUMENT EXPLORER / EDIT SLATE DRAWER SHEETS -->
+		<div class="fixed inset-0 z-50 flex justify-end" style="display: none;" x-show="isEditDrawerOpen">
+			<!-- Backdrop -->
+			<div class="absolute inset-0 bg-gray-950/80" x-show="isEditDrawerOpen" x-transition:enter="transition ease-out duration-300" x-transition:enter-end="opacity-100" x-transition:enter-start="opacity-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-end="opacity-0" x-transition:leave-start="opacity-100"></div><!-- Sheet drawer panel -->
+			<div class="relative w-full max-w-6xl bg-gray-805 bg-gray-800 border-l border-gray-700 h-full flex flex-col z-20" x-show="isEditDrawerOpen" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-end="translate-x-0" x-transition:enter-start="translate-x-full" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-end="translate-x-full" x-transition:leave-start="translate-x-0">
+				<!-- Title header -->
+				<div class="p-4 border-b border-gray-700 bg-gray-805 flex items-center justify-between">
+					<div class="flex items-center gap-2">
+						<div class="bg-green-950/85 border border-green-900/60 p-1.5 rounded">
+							<i class="w-4 h-4 text-green-400" data-lucide="database"></i>
 						</div>
+						<div class="min-w-0">
+							<h3 class="text-xs font-bold text-white flex items-center gap-1 leading-none uppercase">Document Explorer & Editor</h3><code class="text-sm text-green-400 font-mono mt-1 block truncate max-w-sm" x-text="selectedDocument ? (selectedDocument._id || 'AQL Record item') : ''"></code>
+						</div>
+					</div><!-- Format conversions -->
+					<div class="flex items-center">
+						<div class="flex bg-gray-900 p-0.5 border border-gray-700 mr-2">
+							<button>json</button> <button>yaml</button>
+						</div><button class="p-1 px-1 hover:bg-gray-700 text-gray-400 hover:text-white cursor-pointer"><i class="w-4 h-4" data-lucide="x"></i></button>
 					</div>
-
-					<!-- Drawer Action persistent footer -->
-					<div class="p-3 px-4 border-t border-gray-700 bg-gray-950 sticky bottom-0 flex flex-wrap gap-2 items-center justify-between">
+				</div><!-- Document sub metadata stats -->
+				<div class="px-4 py-1 bg-gray-900 text-gray-400 border-b border-gray-750 flex flex-wrap gap-x-4 gap-y-0.5 text-sm font-mono select-all">
+					<span>_key: <strong class="text-gray-200" x-text="selectedDocument ? (selectedDocument._key || 'n/a') : 'n/a'"></strong></span>
+					<template x-if="selectedDocument && selectedDocument._from">
+						<span x-text="'_from: ' + selectedDocument._from"></span>
+					</template>
+					<template x-if="selectedDocument && selectedDocument._to">
+						<span x-text="'_to: ' + selectedDocument._to"></span>
+					</template>
+					<template x-if="selectedDocument && selectedDocument._rev">
+						<span x-text="'_rev: ' + selectedDocument._rev"></span>
+					</template>
+				</div><!-- Editor area workspace -->
+				<div class="flex-1 overflow-y-auto p-4 space-y-3.5">
+					<template x-if="drawerMessage">
 						<div>
-							<template x-if="selectedDocument && selectedDocument._id">
-								<button
-									@click="handleDeleteDocument(selectedDocument._id)"
-									class="py-1 px-3 bg-red-950/40 hover:bg-red-900 border border-red-900 hover:border-red-800 font-bold text-red-300 hover:text-red-200 text-xs flex items-center gap-1 transition cursor-pointer"
-								>
-									Delete
-								</button>
-							</template>
+							<i></i> <span class="text-sm leading-tight" x-text="drawerMessage.text"></span>
 						</div>
-
-						<div class="flex gap-2">
-							<button
-								@click="isEditDrawerOpen = false"
-								class="py-1 px-3 bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-gray-600 font-bold text-gray-300 text-xs cursor-pointer transition"
-							>
-								Close
-							</button>
-
+					</template>
+					<div class="flex flex-col h-full">
+						<div class="flex items-center justify-between mb-1.5 flex-wrap">
+							<span class="text-sm font-bold text-gray-400 uppercase">Document Body Data Payload</span>
 							<template x-if="selectedDocument && selectedDocument._id">
-								<button
-									@click="handleSaveDocument"
-									:disabled="isSavingDoc"
-									class="py-1 px-3 bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-1 cursor-pointer transition"
-								>
-									<template x-if="isSavingDoc">
-										<div class="flex items-center gap-1">
-											<i data-lucide="refresh-cw" class="w-3 h-3 animate-spin text-white"></i>
-											<span>Saving...</span>
-										</div>
-									</template>
-									<template x-if="!isSavingDoc">
-										<div class="flex items-center gap-1">
-											<span>Save</span>
-										</div>
-									</template>
-								</button>
+								<span class="text-sm bg-green-950/60 text-green-300 border border-green-900/40 px-1 py-0.5 font-bold">Durable cloud database sync enabled</span>
 							</template>
+							<template x-if="selectedDocument && !selectedDocument._id">
+								<span class="text-sm bg-yellow-950 text-yellow-300 border border-yellow-900/40 px-1 py-0.5 font-bold flex items-center gap-1"><i class="w-3 h-3 text-yellow-450" data-lucide="alert-triangle"></i> Custom AQL projection (Read Only)</span>
+							</template>
+						</div><!-- payload overlay editor -->
+						<div class="relative flex flex-col border border-gray-705 overflow-hidden bg-gray-900 text-gray-100 flex-1 min-h-72 mb-4 border border-gray-700">
+							<div class="relative flex-1 py-1" style="min-height: 330px;">
+								<!-- Highlight outputs -->
+								<pre class="absolute inset-0 m-0 px-4 py-3 font-mono text-xs leading-5 tracking-normal select-none pointer-events-none overflow-auto whitespace-pre-wrap break-all whitespace-pre editor-font" x-html="docHighlighted" x-ref="preDocPayload"></pre>
+								<textarea class="absolute inset-0 m-0 px-4 py-3 font-mono text-xs leading-5 tracking-normal border-0 outline-none resize-none bg-transparent text-transparent caret-green-400 overflow-auto focus:ring-0 focus:outline-none w-full h-full whitespace-pre-wrap break-all whitespace-pre editor-font" id="drawer-document-editor" spellcheck="false" style="WebkitTextFillColor: transparent;" x-model="docEditText"></textarea>
+							</div>
 						</div>
+					</div>
+				</div><!-- Drawer Action persistent footer -->
+				<div class="p-3 px-4 border-t border-gray-700 bg-gray-950 sticky bottom-0 flex flex-wrap gap-2 items-center justify-between">
+					<div>
+						<template x-if="selectedDocument && selectedDocument._id">
+							<button class="py-1 px-3 bg-red-950/40 hover:bg-red-900 border border-red-900 hover:border-red-800 font-bold text-red-300 hover:text-red-200 text-xs flex items-center gap-1 transition cursor-pointer">Delete</button>
+						</template>
+					</div>
+					<div class="flex gap-2">
+						<button class="py-1 px-3 bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-gray-600 font-bold text-gray-300 text-xs cursor-pointer transition">Close</button>
+						<template x-if="selectedDocument && selectedDocument._id">
+							<button class="py-1 px-3 bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-1 cursor-pointer transition">
+							<template x-if="isSavingDoc">
+								<div class="flex items-center gap-1">
+									<i class="w-3 h-3 animate-spin text-white" data-lucide="refresh-cw"></i> <span>Saving...</span>
+								</div>
+							</template>
+							<template x-if="!isSavingDoc">
+								<div class="flex items-center gap-1">
+									<span>Save</span>
+								</div>
+							</template></button>
+						</template>
 					</div>
 				</div>
 			</div>
-
 		</div>
+	</div><!-- Load UI CDNs for JS-YAML, Lucide parser, AlpineJS -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js">
+	</script> 
+	<script src="https://unpkg.com/lucide@latest">
+	</script> 
+	<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js">
+	</script>
+	<style>
+	      /* Scrollbar styling */
+	      ::-webkit-scrollbar {
+	          width: 6px;
+	          height: 6px;
+	      }
 
-		<!-- Load UI CDNs for JS-YAML, Lucide parser, AlpineJS -->
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
-		<script src="https://unpkg.com/lucide@latest"></script>
-		<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-	</body>
+	      ::-webkit-scrollbar-track {
+	          background: #0f172a; /* bg-slate-900 */
+	      }
+
+	      ::-webkit-scrollbar-thumb {
+	          background: #334155; /* bg-slate-700 */
+	          border-radius: 3px;
+	      }
+
+	      ::-webkit-scrollbar-thumb:hover {
+	          background: #475569; /* bg-slate-600 */
+	      }
+
+	      /* Custom styles for matching dual-layer code editors */
+	      .editor-font {
+	          font-family: "JetBrains Mono", Consolas, Monaco, monospace !important;
+	          font-size: 13px !important;
+	          line-height: 1.5rem !important;
+	          letter-spacing: 0px !important;
+	      }
+
+	      /* Base selection color for console text */
+	      ::selection {
+	          background-color: rgba(59, 130, 246, 0.35); /* blue-500/35 */
+	          color: #ffffff;
+	      }
+	</style>
+	<script>
+	   // Utility: escape HTML characters
+	   function escapeHtml(text) {
+	      if (!text) return '';
+	      return text
+	          .replace(/&/g, '&amp;')
+	          .replace(/<\/g, '&lt;')
+	          .replace(/>/g, '&gt;');
+	   }
+
+	   // Apply rules sequentially, re-splitting by HTML tags after each rule
+	   // so newly inserted tags never leak into subsequent rule matching
+	   function highlightRules(text, rules) {
+	      if (!text) return '';
+	      let html = escapeHtml(text);
+	      for (const [re, rep] of rules) {
+	          const parts = html.split(/(<[^>]*>)/g);
+	          for (let i = 0; i < parts.length; i += 2) {
+	              parts[i] = parts[i].replace(re, rep);
+	          }
+	          html = parts.join('');
+	      }
+	      return html;
+	   }
+
+	   // Regex-based Syntax Highlighting functions for AQL, JSON, and YAML
+	   window.highlighter = {
+	      highlightAQL(code) {
+	          const keywords = [
+	              'FOR', 'IN', 'FILTER', 'LIMIT', 'SORT', 'RETURN',
+	              'COLLECT', 'INTO', 'KEEP', 'WITH', 'COUNT',
+	              'INSERT', 'UPDATE', 'REPLACE', 'REMOVE', 'UPSERT',
+	              'LET', 'AND', 'OR', 'NOT', 'ASC', 'DESC', 'NEW', 'OLD',
+	              'LENGTH', 'LIKE', 'AGGREGATE'
+	          ];
+	          const keywordRE = new RegExp(`\\b(${keywords.join('|')})\\b`, 'gi');
+	          return highlightRules(code, [
+	              [/(\/\/.*)/g, '<span class="text-gray-500 italic">$1<\/span>'],
+	              [/(["'])(?:(?=(\\?))\2.)*?\1/g, '<span class="text-green-400">$&<\/span>'],
+	              [keywordRE, '<span class="text-blue-400 font-medium">$1<\/span>'],
+	              [/\b(true|false|null)\b/g, '<span class="text-yellow-400 font-medium">$1<\/span>'],
+	              [/\b(\d+(?:\.\d+)?)\b/g, '<span class="text-green-400">$1<\/span>'],
+	              [/\b([A-Z_0-9]+)\s*\(/g, '<span class="text-blue-400 font-bold">$1<\/span>('],
+	          ]);
+	      },
+
+	      highlightJSON(code) {
+	          return highlightRules(code, [
+	              [/"([^"]+)":/g, '<span class="text-blue-300 font-medium">"$1"<\/span>:'],
+	              [/: \s*(".*?")(,|\n|\r|$)/g, ': <span class="text-green-400">$1<\/span>$2'],
+	              [/\b(true|false|null)\b/g, '<span class="text-yellow-400 font-medium">$1<\/span>'],
+	              [/\b(-?\d+(?:\.\d+)?)\b/g, '<span class="text-green-400">$1<\/span>'],
+	          ]);
+	      },
+
+	      highlightYAML(code) {
+	          return highlightRules(code, [
+	              [/(#.*)/g, '<span class="text-gray-500 italic">$1<\/span>'],
+	              [/^(\s*)([^#:\n\r]+):/gm, '$1<span class="text-blue-300 font-medium">$2<\/span>:'],
+	              [/:\s+(".*?"|'.*?'|[^\s#]+.*?)(,|\n|\r|$)/g, ': <span class="text-green-400">$1<\/span>$2'],
+	              [/\b(true|false|null|yes|no)\b/g, '<span class="text-yellow-400 font-medium">$1<\/span>'],
+	              [/\b(-?\d+(?:\.\d+)?)\b/g, '<span class="text-green-400">$1<\/span>'],
+	          ]);
+	      }
+	   };
+
+	   // Default preset templates for AQL Editor
+	   const QUERY_TEMPLATES = [
+	      {
+	          name: 'Browse Collection',
+	          query: 'FOR i IN C\nLIMIT 100\nRETURN i',
+	          bindVars: '{}'
+	      },
+	      {
+	          name: 'Simple Filter',
+	          query: 'FOR doc IN @@collection\n  FILTER doc.status == @status\n  LIMIT 10\n  RETURN doc',
+	          bindVars: '{\n  "@collection": "users",\n  "status": "active"\n}'
+	      },
+	      {
+	          name: 'Insert New Document',
+	          query: 'INSERT {\n  name: @name,\n  role: "Developer",\n  active: true,\n  createdAt: DATE_NOW()\n} INTO @@collection\nRETURN NEW',
+	          bindVars: '{\n  "@collection": "users",\n  "name": "Jane Smith"\n}'
+	      },
+	      {
+	          name: 'Group and Aggregate',
+	          query: 'FOR doc IN @@collection\n  COLLECT status = doc.status WITH COUNT INTO count\n  RETURN {\n    "statusName": status,\n    "total": count\n  }',
+	          bindVars: '{\n  "@collection": "users"\n}'
+	      },
+	      {
+	          name: 'Graph Traversal (Edge Browse)',
+	          query: 'FOR vertex, edge, path IN 1..1 OUTBOUND @startId @@edgeCollection\n  RETURN {\n    vertex,\n    edge,\n    path\n  }',
+	          bindVars: '{\n  "startId": "users/12345",\n  "@edgeCollection": "friends_with"\n}'
+	      }
+	   ];
+
+	   // Initialize Alpine layout store & controller
+	   document.addEventListener('alpine:init', () => {
+	      Alpine.data('arangodbStudio', () => ({
+	          // Connection Settings variables
+	          connections: [],
+	          activeConnection: null,
+	          connName: 'Local',
+	          connUrl: localStorage.getItem('connUrl') || 'http://user:pass@localhost:8529/database',
+	          connDb: '',
+	          connUsername: '',
+	          connPassword: '',
+	          connMode: 'direct', // 'proxy' or 'direct'
+
+	          isCORSInfoOpen: false,
+	          connError: null,
+	          connSuccessMessage: null,
+	          isConnecting: false,
+
+	          // Collections Cache
+	          collections: [],
+	          loadingCollections: false,
+	          selectedColFilter: 'all',
+
+	          // Query state variables
+	          queryTemplates: QUERY_TEMPLATES,
+	          queryText: QUERY_TEMPLATES[0].query,
+	          aqlHighlighted: '',
+	          bindVarsText: QUERY_TEMPLATES[0].bindVars,
+	          bindVarsHighlighted: '',
+	          bindVarsError: null,
+	          isQueryRunning: false,
+	          queryResult: null,
+	          outputTab: 'table',
+	          outputSearch: '',
+	          sortCol: '',
+	          sortDir: 'asc',
+	          isSidebarCollapsed: false,
+	          _cachedFiltered: [],
+	          _filteredCacheKey: '',
+
+	          // History and custom Snippets lists
+	          queryHistory: [],
+	          savedSnippets: [],
+	          saveSnippetName: '',
+	          isSavingSnippetModalOpen: false,
+
+	          // Document modal details
+	          selectedDocument: null,
+	          isEditDrawerOpen: false,
+	          docFormat: 'json',
+	          docEditText: '',
+	          docHighlighted: '',
+	          docEditError: null,
+	          isSavingDoc: false,
+	          drawerMessage: null,
+
+	          // Action Clipboard markers
+	          copiers: {},
+
+	          init() {
+	              // Load stored configs from persistent storage
+	              try {
+	                  const storedConnections = localStorage.getItem('arangodb_connections');
+	                  if (storedConnections) {
+	                      this.connections = JSON.parse(storedConnections);
+	                      if (this.connections.length > 0) {
+	                          this.applyConnectionFields(this.connections[0]);
+	                      }
+	                  }
+
+	                  const storedHistory = localStorage.getItem('arangodb_query_history');
+	                  if (storedHistory) {
+	                      this.queryHistory = JSON.parse(storedHistory);
+	                  }
+
+	                  const storedSnippets = localStorage.getItem('arangodb_saved_snippets');
+	                  if (storedSnippets) {
+	                      this.savedSnippets = JSON.parse(storedSnippets);
+	                  }
+
+	                  const storedConnMode = localStorage.getItem('arangodb_conn_mode');
+	                  if (storedConnMode) {
+	                      this.connMode = storedConnMode;
+	                  }
+	              } catch (err) {
+	                  console.error('Error loading config databases:', err);
+	              }
+
+	              // Parse default URL for derived fields if no saved connections loaded them
+	              if (!this.connDb && !this.connUsername) {
+	                  const parsed = this.parseConnectionUrl(this.connUrl);
+	                  this.connDb = parsed.database;
+	                  this.connUsername = parsed.username;
+	                  this.connPassword = parsed.password;
+	              }
+	              // Intercept key shortcuts
+	              window.addEventListener('keydown', (e) => {
+	                  const isMod = e.ctrlKey || e.metaKey;
+	                  if (!isMod) return;
+
+	                  if (e.key === 'Enter') {
+	                      if (document.activeElement && (document.activeElement.id === 'aql-query-textarea' || document.activeElement.tagName === 'TEXTAREA')) {
+	                          e.preventDefault();
+	                          this.handleExecuteQuery();
+	                      }
+	                  } else if (e.key === 's') {
+	                      e.preventDefault();
+	                      this.isSavingSnippetModalOpen = true;
+	                  } else if (e.key === 'd') {
+	                      e.preventDefault();
+	                      this.handleQuickEditDoc();
+	                  } else if (e.key === 'y') {
+	                      e.preventDefault();
+	                      this.outputTab = 'yaml';
+	                  } else if (e.key === 'j') {
+	                      e.preventDefault();
+	                      this.outputTab = 'json';
+	                  } else if (e.key === 'b') {
+	                      e.preventDefault();
+	                      this.outputTab = 'table';
+	                  } else if (e.key === 'm') {
+	                      e.preventDefault();
+	                      this.outputTab = 'cards';
+	                  } else if (e.key === '/') {
+	                      if (document.activeElement && document.activeElement.id === 'aql-query-textarea') {
+	                          e.preventDefault();
+	                          this.toggleComment();
+	                      }
+	                  }
+	              });
+
+	              this.aqlHighlighted = window.highlighter.highlightAQL(this.queryText);
+	              this._aqlTimer = null;
+	              this.$watch('queryText', (newVal, oldVal) => {
+	                  if (oldVal === undefined) return;
+	                  clearTimeout(this._aqlTimer);
+	                  this._aqlTimer = setTimeout(() => {
+	                      this.aqlHighlighted = window.highlighter.highlightAQL(newVal);
+	                  }, 10);
+	              });
+
+	              this.bindVarsHighlighted = window.highlighter.highlightJSON(this.bindVarsText);
+	              this._bindVarsTimer = null;
+	              this.$watch('bindVarsText', (newVal, oldVal) => {
+	                  if (oldVal === undefined) return;
+	                  clearTimeout(this._bindVarsTimer);
+	                  this._bindVarsTimer = setTimeout(() => {
+	                      this.bindVarsHighlighted = window.highlighter.highlightJSON(newVal);
+	                  }, 10);
+	              });
+
+	              this.docHighlighted = window.highlighter.highlightJSON(this.docEditText);
+	              this._docTimer = null;
+	              this.$watch('docEditText', (newVal, oldVal) => {
+	                  if (oldVal === undefined) return;
+	                  clearTimeout(this._docTimer);
+	                  this._docTimer = setTimeout(() => {
+	                      this.docHighlighted = this.docFormat === 'json'
+	                          ? window.highlighter.highlightJSON(newVal)
+	                          : window.highlighter.highlightYAML(newVal) + '\n';
+	                  }, 10);
+	              });
+
+	              this.$watch('outputSearch', () => { this._filteredCacheKey = ''; });
+
+	              setTimeout(() => {if (this.connUrl) this.handleConnect();}, 0.5e3);
+	          },
+
+	          toggleComment() {
+	              const txt = document.getElementById('aql-query-textarea');
+	              const start = txt.selectionStart;
+	              const end = txt.selectionEnd;
+	              const val = this.queryText;
+
+	              const lines = val.split('\n');
+	              let charCount = 0;
+	              const selectedLineIndices = [];
+
+	              for (let i = 0; i < lines.length; i++) {
+	                  const lineStart = charCount;
+	                  const lineEnd = charCount + lines[i].length;
+
+	                  if ((lineStart <= start && lineEnd >= start) ||
+	                      (lineStart >= start && lineStart < end) ||
+	                      (lineStart <= end && lineEnd >= end)) {
+	                      selectedLineIndices.push(i);
+	                  }
+	                  charCount += lines[i].length + 1;
+	              }
+
+	              const allCommented = selectedLineIndices.every(idx => lines[idx].trim().startsWith('//'));
+
+	              if (allCommented) {
+	                  selectedLineIndices.forEach(idx => {
+	                      lines[idx] = lines[idx].replace(/^(\s*)\/\/ ?/, '$1');
+	                  });
+	              } else {
+	                  selectedLineIndices.forEach(idx => {
+	                      lines[idx] = '// ' + lines[idx];
+	                  });
+	              }
+
+	              this.queryText = lines.join('\n');
+
+	              setTimeout(() => {
+	                  txt.selectionStart = start;
+	                  txt.selectionEnd = end + (allCommented ? -3 * selectedLineIndices.length : 3 * selectedLineIndices.length);
+	              }, 0);
+	          },
+
+	          // Apply profiles on form
+	          applyConnectionFields(conn) {
+	              this.connName = conn.name;
+	              this.connUrl = conn.url;
+	              this.connDb = conn.database;
+	              this.connUsername = conn.username;
+	              this.connPassword = conn.password || '';
+	              this.activeConnection = null;
+	              this.collections = [];
+	          },
+
+	          saveConnectionProfile() {
+	              const parsed = this.parseConnectionUrl(this.connUrl);
+	              this.connDb = parsed.database;
+	              this.connUsername = parsed.username;
+	              this.connPassword = parsed.password;
+
+	              const newConn = {
+	                  id: Math.random().toString(36).substring(2, 9),
+	                  name: this.connName || `${parsed.username || 'root'}@${parsed.database}`,
+	                  url: this.connUrl,
+	                  database: parsed.database,
+	                  username: parsed.username,
+	                  password: parsed.password,
+	                  createdAt: new Date().toISOString()
+	              };
+
+	              const updated = [newConn, ...this.connections.filter(c => c.url !== this.connUrl || c.database !== parsed.database)];
+	              this.connections = updated;
+	              localStorage.setItem('arangodb_connections', JSON.stringify(updated));
+	              this.connSuccessMessage = 'Connection profile stashed successfully!';
+	              setTimeout(() => this.connSuccessMessage = null, 3000);
+	          },
+
+	          deleteConnectionProfile(id) {
+	              const updated = this.connections.filter(c => c.id !== id);
+	              this.connections = updated;
+	              localStorage.setItem('arangodb_connections', JSON.stringify(updated));
+	              if (this.activeConnection && this.activeConnection.id === id) {
+	                  this.activeConnection = null;
+	                  this.collections = [];
+	              }
+	          },
+
+	          setConnMode(mode) {
+	              this.connMode = mode;
+	              localStorage.setItem('arangodb_conn_mode', mode);
+	          },
+
+	          // Returns dynamic Auth Header string
+	          getAuthHeader(conn) {
+	              const credentials = `${conn.username}:${conn.password || ''}`;
+	              try {
+	                  return `Basic ${btoa(unescape(encodeURIComponent(credentials)))}`;
+	              } catch (err) {
+	                  return `Basic ${btoa(credentials)}`;
+	              }
+	          },
+
+	          // Parse full URL into components: baseUrl (no credentials/path), database, username, password
+	          parseConnectionUrl(rawUrl) {
+	              try {
+	                  const url = new URL(rawUrl);
+	                  const username = url.username;
+	                  const password = url.password;
+	                  const database = url.pathname.replace(/^\//, '').replace(/\/$/, '') || '_system';
+	                  url.username = '';
+	                  url.password = '';
+	                  url.pathname = '';
+	                  const baseUrl = url.toString().replace(/\/$/, '');
+	                  return { baseUrl, database, username, password };
+	              } catch {
+	                  return { baseUrl: rawUrl.replace(/\/+$/, ''), database: '_system', username: '', password: '' };
+	              }
+	          },
+
+	          // Return clean base URL (no credentials, no database path)
+	          sanitizeUrl(rawUrl) {
+	              return this.parseConnectionUrl(rawUrl).baseUrl;
+	          },
+
+	          // For display: strip credentials but keep path
+	          displayUrl(rawUrl) {
+	              try {
+	                  const url = new URL(rawUrl);
+	                  url.username = '';
+	                  url.password = '';
+	                  return url.toString().replace(/\/$/, '');
+	              } catch {
+	                  return rawUrl;
+	              }
+	          },
+
+	          // Standard REST API CORS-bypassing proxy or Direct Client Fetch caller
+	          async proxyFetch(targetUrl, options = {}) {
+	              const conn = options.connection || this.activeConnection;
+	              if (!conn) {
+	                  throw new Error('No active connection profile');
+	              }
+
+	              const auth = this.getAuthHeader(conn);
+
+	              let response;
+	              if (this.connMode === 'direct') {
+	                  const headers = {
+	                      'Authorization': auth,
+	                      ...(options.headers || {})
+	                  };
+	                  if (options.body && !headers['Content-Type']) {
+	                      headers['Content-Type'] = 'application/json';
+	                  }
+
+	                  response = await fetch(targetUrl, {
+	                      method: options.method || 'GET',
+	                      headers,
+	                      body: options.body ? (typeof options.body === 'string' ? options.body : JSON.stringify(options.body)) : undefined
+	                  });
+	              } else {
+	                  const headers = {
+	                      'x-arango-target-url': targetUrl,
+	                      'Authorization': auth,
+	                      ...(options.headers || {})
+	                  };
+
+	                  if (options.body && !headers['Content-Type']) {
+	                      headers['Content-Type'] = 'application/json';
+	                  }
+
+	                  response = await fetch('/api/proxy', {
+	                      method: options.method || 'GET',
+	                      headers,
+	                      body: options.body ? (typeof options.body === 'string' ? options.body : JSON.stringify(options.body)) : undefined
+	                  });
+	              }
+
+	              const contentTypeHeader = response.headers.get('content-type');
+	              const isJson = contentTypeHeader && contentTypeHeader.includes('application/json');
+	              let data = null;
+	              if (isJson) {
+	                  data = await response.json();
+	              } else {
+	                  data = await response.text();
+	              }
+
+	              if (!response.ok || (data && data.error)) {
+	                  const errMsg = (data && data.errorMessage) || `HTTP Error ${response.status}: ${response.statusText}`;
+	                  const err = new Error(errMsg);
+	                  err.code = response.status;
+	                  err.errorNum = data && data.errorNum;
+	                  throw err;
+	              }
+
+	              return data;
+	          },
+
+	          // Connect trigger
+	          async handleConnect() {
+	              this.connError = null;
+	              this.connSuccessMessage = null;
+	              this.isConnecting = true;
+
+	              const parsed = this.parseConnectionUrl(this.connUrl);
+	              this.connDb = parsed.database;
+	              this.connUsername = parsed.username;
+	              this.connPassword = parsed.password;
+
+	              const targetConn = {
+	                  id: 'active_session',
+	                  name: this.connName || `${parsed.username || 'root'}@${parsed.database}`,
+	                  url: this.connUrl,
+	                  database: parsed.database,
+	                  username: parsed.username,
+	                  password: parsed.password,
+	                  createdAt: new Date().toISOString()
+	              };
+
+	              try {
+	                  const cleanUrl = parsed.baseUrl;
+
+	                  // Test connection using native REST API endpoint through proxy
+	                  const testUrl = `${cleanUrl}/_db/${encodeURIComponent(targetConn.database)}/_api/database/current`;
+	                  await this.proxyFetch(testUrl, { connection: targetConn });
+
+	                  this.activeConnection = targetConn;
+	                  this.connSuccessMessage = `Connected securely to "${targetConn.database}"!`;
+	                  setTimeout(() => this.connSuccessMessage = null, 4000);
+	                  this.loadDbCollections();
+
+	              } catch (err) {
+	                  if (err instanceof TypeError) {
+	                      this.connError = 'CORS/Network error — the browser blocked the request. This usually means the server redirects preflight requests or lacks proper CORS headers. Try switching Connection Mode to "Proxy (CORS Bypass)" above.';
+	                  } else {
+	                      this.connError = err.message || 'Establishment connection failure. Is server CORS config set?';
+	                  }
+	                  this.isCORSInfoOpen = true;
+	              } finally {
+	                  this.isConnecting = false;
+	              }
+	          },
+
+	          // Fetch collection info incremental sizes
+	          async loadDbCollections() {
+	              if (!this.activeConnection) return;
+	              this.loadingCollections = true;
+	              try {
+	                  const cleanUrl = this.sanitizeUrl(this.activeConnection.url);
+	                  const listUrl = `${cleanUrl}/_db/${encodeURIComponent(this.activeConnection.database)}/_api/collection`;
+	                  const data = await this.proxyFetch(listUrl);
+
+	                  const rawList = data.result || [];
+	                  this.collections = rawList.map(c => ({
+	                      name: c.name,
+	                      type: c.type === 3 ? 'edge' : 'document',
+	                      status: c.status,
+	                      isSystem: c.isSystem || false,
+	                      count: '...'
+	                  }));
+
+	                  this.collections.sort((a, b) => a.name.localeCompare(b.name));
+
+	                  this.collections.forEach((col, idx) => {
+	                      try {
+	                          const countUrl = `${cleanUrl}/_db/${encodeURIComponent(this.activeConnection.database)}/_api/collection/${encodeURIComponent(col.name)}/count`;
+
+	                          this.proxyFetch(countUrl).then(countData => {
+	                              this.collections[idx].count = countData.count !== undefined ? countData.count : 0;
+	                          })
+	                      } catch(e) {
+	                          console.warn(`Could not get count for collection ${col.name}`, e);
+	                      }
+	                  });
+
+	              } catch (err) {
+	                  console.error(err);
+	              } finally {
+	                  this.loadingCollections = false;
+	              }
+	          },
+
+	          loadTemplate(tmpl) {
+	              this.queryText = tmpl.query;
+	              this.aqlHighlighted = window.highlighter.highlightAQL(this.queryText);
+	              this.bindVarsText = tmpl.bindVars;
+	              this.bindVarsHighlighted = window.highlighter.highlightJSON(this.bindVarsText);
+	          },
+
+	          handleQuickBrowseCollection(col) {
+	              this.queryText = `LET p=1\nLET s=100\nFOR i IN ${col.name}\nSORT i._key DESC\nLIMIT (p-1)*s, s\nRETURN i`;
+	              this.aqlHighlighted = window.highlighter.highlightAQL(this.queryText);
+	              this.bindVarsText = `{}`;
+	              this.bindVarsHighlighted = window.highlighter.highlightJSON(this.bindVarsText);
+	              this.handleExecuteQuery();
+	          },
+
+	          // Quick edit: prompt for _id, fetch via DOCUMENT(), open drawer
+	          async handleQuickEditDoc() {
+	              if (!this.activeConnection) {
+	                  this.connError = 'Connect to a database first.';
+	                  window.scrollTo({ top: 0, behavior: 'smooth' });
+	                  return;
+	              }
+	              const docId = prompt('Enter document _id (e.g. users/12345):');
+	              if (!docId || !docId.trim()) return;
+	              const cleanId = docId.trim();
+
+	              try {
+	                  const cleanUrl = this.sanitizeUrl(this.activeConnection.url);
+	                  const url = `${cleanUrl}/_db/${encodeURIComponent(this.activeConnection.database)}/_api/cursor`;
+	                  const payload = {
+	                      query: 'RETURN DOCUMENT(@id)',
+	                      bindVars: { id: cleanId }
+	                  };
+	                  const data = await this.proxyFetch(url, { method: 'POST', body: payload });
+	                  const result = data.result;
+	                  if (!result || result.length === 0) {
+	                      alert(`Document "${cleanId}" not found.`);
+	                      return;
+	                  }
+	                  const doc = result[0];
+	                  if (!doc || typeof doc !== 'object') {
+	                      alert(`Document "${cleanId}" is empty or invalid.`);
+	                      return;
+	                  }
+	                  this.handleOpenDocumentEditor(doc);
+	              } catch (err) {
+	                  alert(`Error fetching document: ${err.message || err}`);
+	              }
+	          },
+
+	          // New document: prompt for _id, open drawer with skeleton doc for upsert
+	          handleNewDocument() {
+	              if (!this.activeConnection) {
+	                  this.connError = 'Connect to a database first.';
+	                  window.scrollTo({ top: 0, behavior: 'smooth' });
+	                  return;
+	              }
+	              const docId = prompt('Enter document _id (e.g. users/new-key):');
+	              if (!docId || !docId.trim()) return;
+	              const cleanId = docId.trim();
+	              const doc = { _id: cleanId };
+	              if (cleanId.includes('/')) {
+	                  const parts = cleanId.split('/');
+	                  if (parts[1]) doc._key = parts[1];
+	              }
+	              this.handleOpenDocumentEditor(doc);
+	          },
+
+	          // Execute AQL cursor endpoint
+	          async handleExecuteQuery() {
+	              if (!this.activeConnection) {
+	                  this.connError = 'Authenticate profile first before executing commands.';
+	                  window.scrollTo({ top: 0, behavior: 'smooth' });
+	                  return;
+	              }
+
+	              this.bindVarsError = null;
+	              this.isQueryRunning = true;
+	              this.queryResult = null;
+
+	              let variables = {};
+	              if (this.bindVarsText.trim()) {
+	                  try {
+	                      variables = JSON.parse(this.bindVarsText) || {};
+	                  } catch (err) {
+	                      this.bindVarsError = `JSON format violation: ${err.message}`;
+	                      this.isQueryRunning = false;
+	                      return;
+	                  }
+	              }
+
+	              const startTime = performance.now();
+	              try {
+	                  const cleanUrl = this.sanitizeUrl(this.activeConnection.url);
+	                  const url = `${cleanUrl}/_db/${encodeURIComponent(this.activeConnection.database)}/_api/cursor`;
+
+	                  const payload = {
+	                      query: this.queryText,
+	                      bindVars: variables,
+	                      options: { fullCount: true }
+	                  };
+
+	                  const data = await this.proxyFetch(url, {
+	                      method: 'POST',
+	                      body: payload
+	                  });
+
+	                  const durationTime = ((performance.now() - startTime) / 1000).toFixed(4);
+
+	                  this.queryResult = {
+	                      result: data.result || [],
+	                      hasMore: data.hasMore || false,
+	                      extra: {
+	                          stats: {
+	                              executionTime: data.extra?.stats?.executionTime || Number(durationTime)
+	                          }
+	                      },
+	                      error: false
+	                  };
+	                  this._filteredCacheKey = '';
+
+	                  // Push History log item
+	                  const logItem = {
+	                      id: Math.random().toString(36).substring(2, 9),
+	                      query: this.queryText,
+	                      bindVars: this.bindVarsText,
+	                      timestamp: new Date().toLocaleTimeString(),
+	                      success: !this.queryResult.error,
+	                      resultsCount: this.queryResult.result ? this.queryResult.result.length : 0,
+	                      executionTime: this.queryResult.extra?.stats?.executionTime
+	                  };
+
+	                  this.queryHistory = [logItem, ...this.queryHistory.slice(0, 49)];
+	                  localStorage.setItem('arangodb_query_history', JSON.stringify(this.queryHistory));
+
+	              } catch (err) {
+	                  const errorMsg = err.message || 'Connection failure issuing execution request.';
+	                  this.queryResult = {
+	                      result: [],
+	                      error: true,
+	                      errorMessage: errorMsg,
+	                      code: err.code
+	                  };
+
+	                  // Push failed details into history
+	                  const logItem = {
+	                      id: Math.random().toString(36).substring(2, 9),
+	                      query: this.queryText,
+	                      bindVars: this.bindVarsText,
+	                      timestamp: new Date().toLocaleTimeString(),
+	                      success: false,
+	                      resultsCount: 0,
+	                      executionTime: 0
+	                  };
+	                  this.queryHistory = [logItem, ...this.queryHistory.slice(0, 49)];
+	                  localStorage.setItem('arangodb_query_history', JSON.stringify(this.queryHistory));
+	              } finally {
+	                  this.isQueryRunning = false;
+	              }
+	          },
+
+	          // Save Snippets
+	          handleSaveSnippet() {
+	              if (!this.saveSnippetName.trim()) return;
+
+	              const snip = {
+	                  id: Math.random().toString(36).substring(2, 9),
+	                  name: this.saveSnippetName,
+	                  query: this.queryText,
+	                  bindVars: this.bindVarsText,
+	                  createdAt: new Date().toLocaleDateString()
+	              };
+
+	              this.savedSnippets = [snip, ...this.savedSnippets];
+	              localStorage.setItem('arangodb_saved_snippets', JSON.stringify(this.savedSnippets));
+	              this.saveSnippetName = '';
+	              this.isSavingSnippetModalOpen = false;
+	          },
+
+	          handleDeleteSnippet(id) {
+	              this.savedSnippets = this.savedSnippets.filter(s => s.id !== id);
+	              localStorage.setItem('arangodb_saved_snippets', JSON.stringify(this.savedSnippets));
+	          },
+
+	          // Load custom documents drawer
+	          handleOpenDocumentEditor(doc) {
+	              this.selectedDocument = doc;
+	              this.docEditError = null;
+	              this.drawerMessage = null;
+	              this.docFormat = 'json';
+	              const text = this.stringifyContent(doc, 'json');
+	              this.docEditText = text;
+	              this.docHighlighted = window.highlighter.highlightJSON(text);
+	              this.isEditDrawerOpen = true;
+	          },
+
+	          handleToggleDocFormat(format) {
+	              try {
+	                  const obj = this.parseContent(this.docEditText, this.docFormat);
+	                  const text = this.stringifyContent(obj, format);
+	                  this.docFormat = format;
+	                  this.docEditText = text;
+	                  this.docHighlighted = format === 'json'
+	                      ? window.highlighter.highlightJSON(text)
+	                      : window.highlighter.highlightYAML(text) + '\n';
+	                  this.docEditError = null;
+	              } catch (err) {
+	                  this.docEditError = `Translation failure from ${this.docFormat.toUpperCase()} to ${format.toUpperCase()}: ${err.message}`;
+	              }
+	          },
+
+	          // Save document details
+	          async handleSaveDocument() {
+	              if (!this.activeConnection || !this.selectedDocument) return;
+
+	              this.docEditError = null;
+	              this.drawerMessage = null;
+	              this.isSavingDoc = true;
+
+	              let parsedDoc = null;
+	              try {
+	                  parsedDoc = this.parseContent(this.docEditText, this.docFormat);
+	                  if (parsedDoc && !parsedDoc._id) {
+	                      parsedDoc._id = this.selectedDocument._id;
+	                  }
+	              } catch (err) {
+	                  this.docEditError = `Format validation syntax error: ${err.message}`;
+	                  this.isSavingDoc = false;
+	                  return;
+	              }
+
+	              try {
+	                  const parts = this.selectedDocument._id.split('/');
+	                  const col = parts[0];
+	                  const key = parts[1];
+
+	                  if (!col || !key) {
+	                      this.docEditError = 'Document handles lack a valid identifier.';
+	                      this.isSavingDoc = false;
+	                      return;
+	                  }
+
+	                  // Strip read-only systems identifiers for safety during replace
+	                  const payload = { ...parsedDoc };
+	                  delete payload._id;
+	                  delete payload._key;
+	                  delete payload._rev;
+	                  delete payload._from;
+	                  delete payload._to;
+
+	                  const cleanUrl = this.sanitizeUrl(this.activeConnection.url);
+	                  const url = `${cleanUrl}/_db/${encodeURIComponent(this.activeConnection.database)}/_api/document/${encodeURIComponent(col)}/${encodeURIComponent(key)}?ignoreRevs=true`;
+
+	                  const data = await this.proxyFetch(url, {
+	                      method: 'PUT',
+	                      body: payload
+	                  });
+
+	                  this.drawerMessage = { type: 'success', text: 'Document synced successfully back to database!' };
+
+	                  if (this.queryResult && this.queryResult.result) {
+	                      this.queryResult.result = this.queryResult.result.map(itm => {
+	                          if (itm && itm._id === this.selectedDocument._id) {
+	                              return { ...itm, ...parsedDoc, _rev: data._rev || itm._rev };
+	                          }
+	                          return itm;
+	                      });
+	                      this._filteredCacheKey = '';
+	                  }
+	                  this.loadDbCollections();
+
+	              } catch (err) {
+	                  this.drawerMessage = { type: 'error', text: err.errorMessage || err.message || 'Unknown request rejection.' };
+	              } finally {
+	                  this.isSavingDoc = false;
+	              }
+	          },
+
+	          // Delete single document
+	          async handleDeleteDocument(id) {
+	              if (!this.activeConnection) return;
+	              if (!confirm(`Are you sure you want to delete document "${id}"?`)) return;
+
+	              try {
+	                  const parts = id.split('/');
+	                  const col = parts[0];
+	                  const key = parts[1];
+	                  if (!col || !key) {
+	                      alert('Invalid handle properties.');
+	                      return;
+	                  }
+
+	                  const cleanUrl = this.sanitizeUrl(this.activeConnection.url);
+	                  const url = `${cleanUrl}/_db/${encodeURIComponent(this.activeConnection.database)}/_api/document/${encodeURIComponent(col)}/${encodeURIComponent(key)}`;
+
+	                  await this.proxyFetch(url, {
+	                      method: 'DELETE'
+	                  });
+
+	                  alert(`Document deleted successfully!`);
+
+	                  if (this.queryResult && this.queryResult.result) {
+	                      this.queryResult.result = this.queryResult.result.filter(itm => itm && itm._id !== id);
+	                      this._filteredCacheKey = '';
+	                  }
+	                  this.isEditDrawerOpen = false;
+	                  this.loadDbCollections();
+
+	              } catch (err) {
+	                  alert(`Deletion error: ${err.errorMessage || err.message}`);
+	              }
+	          },
+
+	          // Scroll layer synchronization logic (accepts IDs or DOM refs)
+	          syncScroll(a, b) {
+	              const el1 = typeof a === 'string' ? document.getElementById(a) : a;
+	              const el2 = typeof b === 'string' ? document.getElementById(b) : b;
+	              if (el1 && el2) {
+	                  el2.scrollTop = el1.scrollTop;
+	                  el2.scrollLeft = el1.scrollLeft;
+	              }
+	          },
+
+	          getLineNumbers() {
+	              const count = (this.queryText || '').split('\n').length;
+	              return Array.from({ length: count }, (_, i) => i + 1).join('\n');
+	          },
+
+	          // JSON <-> YAML Parser interface
+	          parseContent(text, format) {
+	              if (!text || !text.trim()) return null;
+	              if (format === 'json') {
+	                  return JSON.parse(text);
+	              } else {
+	                  const parsed = jsyaml.load(text);
+	                  if (typeof parsed !== 'object' && parsed !== null) {
+	                      throw new Error('YAML must resolve to an object or array');
+	                  }
+	                  return parsed;
+	              }
+	          },
+
+	          stringifyContent(obj, format) {
+	              if (obj === undefined || obj === null) return '';
+	              if (format === 'json') {
+	                  return JSON.stringify(obj, null, 2);
+	              } else {
+	                  return jsyaml.dump(obj, { indent: 2, noRefs: true, skipInvalid: true });
+	              }
+	          },
+
+	          // Trim whitespace of AQL query
+	          trimQueryWhitespace() {
+	              const lines = this.queryText.split('\n').map(l => l.trimEnd());
+	              this.queryText = lines.join('\n');
+	              this.aqlHighlighted = window.highlighter.highlightAQL(this.queryText);
+	          },
+
+	          // Table view header generator helper
+	          getTableHeaders(items) {
+	              const keys = items && items.length > 0
+	                  ? Object.keys(items[0])
+	                  : [];
+	              return keys.filter(k => k !== '_key' && k !== '_rev');
+	          },
+
+	          // Filter cards row/results list
+	          getFilteredResults() {
+	              const key = `r:${this.queryResult?.result?.length ?? 0}_s:${this.outputSearch}_sc:${this.sortCol}_sd:${this.sortDir}`;
+	              if (this._filteredCacheKey === key) return this._cachedFiltered;
+	              this._filteredCacheKey = key;
+	              if (!this.queryResult || !this.queryResult.result) {
+	                  this._cachedFiltered = [];
+	                  return this._cachedFiltered;
+	              }
+
+	              let res = [...this.queryResult.result];
+
+	              if (this.outputSearch.trim()) {
+	                  const term = this.outputSearch.toLowerCase();
+	                  res = res.filter(itm => {
+	                      if (!itm) return false;
+	                      return JSON.stringify(itm).toLowerCase().includes(term);
+	                  });
+	              }
+
+	              if (this.sortCol) {
+	                  res.sort((a, b) => {
+	                      let valA = a[this.sortCol];
+	                      let valB = b[this.sortCol];
+
+	                      if (valA === valB) return 0;
+	                      if (valA === null || valA === undefined) return 1;
+	                      if (valB === null || valB === undefined) return -1;
+
+	                      let comparison = 0;
+	                      if (typeof valA === 'string' && typeof valB === 'string') {
+	                          comparison = valA.localeCompare(valB);
+	                      } else {
+	                          comparison = valA < valB ? -1 : 1;
+	                      }
+
+	                      return this.sortDir === 'asc' ? comparison : -comparison;
+	                  });
+	              }
+
+	              this._cachedFiltered = res;
+	              return this._cachedFiltered;
+	          },
+
+	          // Copy to clipboard helper
+	          copyToClipboard(text, id) {
+	              navigator.clipboard.writeText(text).then(() => {
+	                  this.copiers[id] = true;
+	                  setTimeout(() => this.copiers[id] = false, 2000);
+	              });
+	          },
+
+	          // Keyboard tab indent spacer injection helper
+	          handleTabIndent(e) {
+	              e.preventDefault();
+	              const txt = e.target;
+	              const start = txt.selectionStart;
+	              const end = txt.selectionEnd;
+	              const val = txt.value;
+	              const newVal = val.substring(0, start) + '  ' + val.substring(end);
+
+	              if (txt.id === 'aql-query-textarea') {
+	                  this.queryText = newVal;
+	              } else if (txt.id === 'bind-vars-textarea') {
+	                  this.bindVarsText = newVal;
+	              } else if (txt.id === 'drawer-document-editor') {
+	                  this.docEditText = newVal;
+	              }
+
+	              // Re-apply selection caret positions
+	              setTimeout(() => {
+	                  txt.selectionStart = txt.selectionEnd = start + 2;
+	              }, 0);
+	          }
+	      }));
+
+	      // Run Lucide conversion on Alpine tick
+	      let _iconRAF;
+	      Alpine.effect(() => {
+	          Alpine.nextTick(() => {
+	              cancelAnimationFrame(_iconRAF);
+	              _iconRAF = requestAnimationFrame(() => {
+	                  if (window.lucide) {
+	                      window.lucide.createIcons();
+	                  }
+	              });
+	          });
+	      });
+	   });
+	</script>
+</body>
 </html>
-
-<style>
-	/* Scrollbar styling */
-	::-webkit-scrollbar {
-		width: 6px;
-		height: 6px;
-	}
-
-	::-webkit-scrollbar-track {
-		background: #0f172a; /* bg-slate-900 */
-	}
-
-	::-webkit-scrollbar-thumb {
-		background: #334155; /* bg-slate-700 */
-		border-radius: 3px;
-	}
-
-	::-webkit-scrollbar-thumb:hover {
-		background: #475569; /* bg-slate-600 */
-	}
-
-	/* Custom styles for matching dual-layer code editors */
-	.editor-font {
-		font-family: "JetBrains Mono", Consolas, Monaco, monospace !important;
-		font-size: 13px !important;
-		line-height: 1.5rem !important;
-		letter-spacing: 0px !important;
-	}
-
-	/* Base selection color for console text */
-	::selection {
-		background-color: rgba(59, 130, 246, 0.35); /* blue-500/35 */
-		color: #ffffff;
-	}
-</style>
-
-<script>
-// Utility: escape HTML characters
-function escapeHtml(text) {
-	if (!text) return '';
-	return text
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;');
-}
-
-// Apply rules sequentially, re-splitting by HTML tags after each rule
-// so newly inserted tags never leak into subsequent rule matching
-function highlightRules(text, rules) {
-	if (!text) return '';
-	let html = escapeHtml(text);
-	for (const [re, rep] of rules) {
-		const parts = html.split(/(<[^>]*>)/g);
-		for (let i = 0; i < parts.length; i += 2) {
-			parts[i] = parts[i].replace(re, rep);
-		}
-		html = parts.join('');
-	}
-	return html;
-}
-
-// Regex-based Syntax Highlighting functions for AQL, JSON, and YAML
-window.highlighter = {
-	highlightAQL(code) {
-		const keywords = [
-			'FOR', 'IN', 'FILTER', 'LIMIT', 'SORT', 'RETURN',
-			'COLLECT', 'INTO', 'KEEP', 'WITH', 'COUNT',
-			'INSERT', 'UPDATE', 'REPLACE', 'REMOVE', 'UPSERT',
-			'LET', 'AND', 'OR', 'NOT', 'ASC', 'DESC', 'NEW', 'OLD',
-			'LENGTH', 'LIKE', 'AGGREGATE'
-		];
-		const keywordRE = new RegExp(`\\b(${keywords.join('|')})\\b`, 'gi');
-		return highlightRules(code, [
-			[/(\/\/.*)/g, '<span class="text-gray-500 italic">$1</span>'],
-			[/(["'])(?:(?=(\\?))\2.)*?\1/g, '<span class="text-green-400">$&</span>'],
-			[keywordRE, '<span class="text-blue-400 font-medium">$1</span>'],
-			[/\b(true|false|null)\b/g, '<span class="text-yellow-400 font-medium">$1</span>'],
-			[/\b(\d+(?:\.\d+)?)\b/g, '<span class="text-green-400">$1</span>'],
-			[/\b([A-Z_0-9]+)\s*\(/g, '<span class="text-blue-400 font-bold">$1</span>('],
-		]);
-	},
-
-	highlightJSON(code) {
-		return highlightRules(code, [
-			[/"([^"]+)":/g, '<span class="text-blue-300 font-medium">"$1"</span>:'],
-			[/: \s*(".*?")(,|\n|\r|$)/g, ': <span class="text-green-400">$1</span>$2'],
-			[/\b(true|false|null)\b/g, '<span class="text-yellow-400 font-medium">$1</span>'],
-			[/\b(-?\d+(?:\.\d+)?)\b/g, '<span class="text-green-400">$1</span>'],
-		]);
-	},
-
-	highlightYAML(code) {
-		return highlightRules(code, [
-			[/(#.*)/g, '<span class="text-gray-500 italic">$1</span>'],
-			[/^(\s*)([^#:\n\r]+):/gm, '$1<span class="text-blue-300 font-medium">$2</span>:'],
-			[/:\s+(".*?"|'.*?'|[^\s#]+.*?)(,|\n|\r|$)/g, ': <span class="text-green-400">$1</span>$2'],
-			[/\b(true|false|null|yes|no)\b/g, '<span class="text-yellow-400 font-medium">$1</span>'],
-			[/\b(-?\d+(?:\.\d+)?)\b/g, '<span class="text-green-400">$1</span>'],
-		]);
-	}
-};
-
-// Default preset templates for AQL Editor
-const QUERY_TEMPLATES = [
-	{
-		name: 'Browse Collection',
-		query: 'FOR i IN C\nLIMIT 100\nRETURN i',
-		bindVars: '{}'
-	},
-	{
-		name: 'Simple Filter',
-		query: 'FOR doc IN @@collection\n  FILTER doc.status == @status\n  LIMIT 10\n  RETURN doc',
-		bindVars: '{\n  "@collection": "users",\n  "status": "active"\n}'
-	},
-	{
-		name: 'Insert New Document',
-		query: 'INSERT {\n  name: @name,\n  role: "Developer",\n  active: true,\n  createdAt: DATE_NOW()\n} INTO @@collection\nRETURN NEW',
-		bindVars: '{\n  "@collection": "users",\n  "name": "Jane Smith"\n}'
-	},
-	{
-		name: 'Group and Aggregate',
-		query: 'FOR doc IN @@collection\n  COLLECT status = doc.status WITH COUNT INTO count\n  RETURN {\n    "statusName": status,\n    "total": count\n  }',
-		bindVars: '{\n  "@collection": "users"\n}'
-	},
-	{
-		name: 'Graph Traversal (Edge Browse)',
-		query: 'FOR vertex, edge, path IN 1..1 OUTBOUND @startId @@edgeCollection\n  RETURN {\n    vertex,\n    edge,\n    path\n  }',
-		bindVars: '{\n  "startId": "users/12345",\n  "@edgeCollection": "friends_with"\n}'
-	}
-];
-
-// Initialize Alpine layout store & controller
-document.addEventListener('alpine:init', () => {
-	Alpine.data('arangodbStudio', () => ({
-		// Connection Settings variables
-		connections: [],
-		activeConnection: null,
-		connName: 'Local',
-		connUrl: localStorage.getItem('connUrl') || 'http://user:pass@localhost:8529/database',
-		connDb: '',
-		connUsername: '',
-		connPassword: '',
-		connMode: 'direct', // 'proxy' or 'direct'
-
-		isCORSInfoOpen: false,
-		connError: null,
-		connSuccessMessage: null,
-		isConnecting: false,
-
-		// Collections Cache
-		collections: [],
-		loadingCollections: false,
-		selectedColFilter: 'all',
-
-		// Query state variables
-		queryTemplates: QUERY_TEMPLATES,
-		queryText: QUERY_TEMPLATES[0].query,
-		aqlHighlighted: '',
-		bindVarsText: QUERY_TEMPLATES[0].bindVars,
-		bindVarsHighlighted: '',
-		bindVarsError: null,
-		isQueryRunning: false,
-		queryResult: null,
-		outputTab: 'table',
-		outputSearch: '',
-		sortCol: '',
-		sortDir: 'asc',
-		isSidebarCollapsed: false,
-		_cachedFiltered: [],
-		_filteredCacheKey: '',
-
-		// History and custom Snippets lists
-		queryHistory: [],
-		savedSnippets: [],
-		saveSnippetName: '',
-		isSavingSnippetModalOpen: false,
-
-		// Document modal details
-		selectedDocument: null,
-		isEditDrawerOpen: false,
-		docFormat: 'json',
-		docEditText: '',
-		docHighlighted: '',
-		docEditError: null,
-		isSavingDoc: false,
-		drawerMessage: null,
-
-		// Action Clipboard markers
-		copiers: {},
-
-		init() {
-			// Load stored configs from persistent storage
-			try {
-				const storedConnections = localStorage.getItem('arangodb_connections');
-				if (storedConnections) {
-					this.connections = JSON.parse(storedConnections);
-					if (this.connections.length > 0) {
-						this.applyConnectionFields(this.connections[0]);
-					}
-				}
-
-				const storedHistory = localStorage.getItem('arangodb_query_history');
-				if (storedHistory) {
-					this.queryHistory = JSON.parse(storedHistory);
-				}
-
-				const storedSnippets = localStorage.getItem('arangodb_saved_snippets');
-				if (storedSnippets) {
-					this.savedSnippets = JSON.parse(storedSnippets);
-				}
-
-				const storedConnMode = localStorage.getItem('arangodb_conn_mode');
-				if (storedConnMode) {
-					this.connMode = storedConnMode;
-				}
-			} catch (err) {
-				console.error('Error loading config databases:', err);
-			}
-
-			// Parse default URL for derived fields if no saved connections loaded them
-			if (!this.connDb && !this.connUsername) {
-				const parsed = this.parseConnectionUrl(this.connUrl);
-				this.connDb = parsed.database;
-				this.connUsername = parsed.username;
-				this.connPassword = parsed.password;
-			}
-			// Intercept key shortcuts
-			window.addEventListener('keydown', (e) => {
-				const isMod = e.ctrlKey || e.metaKey;
-				if (!isMod) return;
-
-				if (e.key === 'Enter') {
-					if (document.activeElement && (document.activeElement.id === 'aql-query-textarea' || document.activeElement.tagName === 'TEXTAREA')) {
-						e.preventDefault();
-						this.handleExecuteQuery();
-					}
-				} else if (e.key === 's') {
-					e.preventDefault();
-					this.isSavingSnippetModalOpen = true;
-				} else if (e.key === 'd') {
-					e.preventDefault();
-					this.handleQuickEditDoc();
-				} else if (e.key === 'y') {
-					e.preventDefault();
-					this.outputTab = 'yaml';
-				} else if (e.key === 'j') {
-					e.preventDefault();
-					this.outputTab = 'json';
-				} else if (e.key === 'b') {
-					e.preventDefault();
-					this.outputTab = 'table';
-				} else if (e.key === 'm') {
-					e.preventDefault();
-					this.outputTab = 'cards';
-				} else if (e.key === '/') {
-					if (document.activeElement && document.activeElement.id === 'aql-query-textarea') {
-						e.preventDefault();
-						this.toggleComment();
-					}
-				}
-			});
-
-			this.aqlHighlighted = window.highlighter.highlightAQL(this.queryText);
-			this._aqlTimer = null;
-			this.$watch('queryText', (newVal, oldVal) => {
-				if (oldVal === undefined) return;
-				clearTimeout(this._aqlTimer);
-				this._aqlTimer = setTimeout(() => {
-					this.aqlHighlighted = window.highlighter.highlightAQL(newVal);
-				}, 10);
-			});
-
-			this.bindVarsHighlighted = window.highlighter.highlightJSON(this.bindVarsText);
-			this._bindVarsTimer = null;
-			this.$watch('bindVarsText', (newVal, oldVal) => {
-				if (oldVal === undefined) return;
-				clearTimeout(this._bindVarsTimer);
-				this._bindVarsTimer = setTimeout(() => {
-					this.bindVarsHighlighted = window.highlighter.highlightJSON(newVal);
-				}, 10);
-			});
-
-			this.docHighlighted = window.highlighter.highlightJSON(this.docEditText);
-			this._docTimer = null;
-			this.$watch('docEditText', (newVal, oldVal) => {
-				if (oldVal === undefined) return;
-				clearTimeout(this._docTimer);
-				this._docTimer = setTimeout(() => {
-					this.docHighlighted = this.docFormat === 'json'
-						? window.highlighter.highlightJSON(newVal)
-						: window.highlighter.highlightYAML(newVal) + '\n';
-				}, 10);
-			});
-
-			this.$watch('outputSearch', () => { this._filteredCacheKey = ''; });
-
-			setTimeout(() => {if (this.connUrl) this.handleConnect();}, 0.5e3);
-		},
-
-		toggleComment() {
-			const txt = document.getElementById('aql-query-textarea');
-			const start = txt.selectionStart;
-			const end = txt.selectionEnd;
-			const val = this.queryText;
-
-			const lines = val.split('\n');
-			let charCount = 0;
-			const selectedLineIndices = [];
-
-			for (let i = 0; i < lines.length; i++) {
-				const lineStart = charCount;
-				const lineEnd = charCount + lines[i].length;
-
-				if ((lineStart <= start && lineEnd >= start) ||
-					(lineStart >= start && lineStart < end) ||
-					(lineStart <= end && lineEnd >= end)) {
-					selectedLineIndices.push(i);
-				}
-				charCount += lines[i].length + 1;
-			}
-
-			const allCommented = selectedLineIndices.every(idx => lines[idx].trim().startsWith('//'));
-
-			if (allCommented) {
-				selectedLineIndices.forEach(idx => {
-					lines[idx] = lines[idx].replace(/^(\s*)\/\/ ?/, '$1');
-				});
-			} else {
-				selectedLineIndices.forEach(idx => {
-					lines[idx] = '// ' + lines[idx];
-				});
-			}
-
-			this.queryText = lines.join('\n');
-
-			setTimeout(() => {
-				txt.selectionStart = start;
-				txt.selectionEnd = end + (allCommented ? -3 * selectedLineIndices.length : 3 * selectedLineIndices.length);
-			}, 0);
-		},
-
-		// Apply profiles on form
-		applyConnectionFields(conn) {
-			this.connName = conn.name;
-			this.connUrl = conn.url;
-			this.connDb = conn.database;
-			this.connUsername = conn.username;
-			this.connPassword = conn.password || '';
-			this.activeConnection = null;
-			this.collections = [];
-		},
-
-		saveConnectionProfile() {
-			const parsed = this.parseConnectionUrl(this.connUrl);
-			this.connDb = parsed.database;
-			this.connUsername = parsed.username;
-			this.connPassword = parsed.password;
-
-			const newConn = {
-				id: Math.random().toString(36).substring(2, 9),
-				name: this.connName || `${parsed.username || 'root'}@${parsed.database}`,
-				url: this.connUrl,
-				database: parsed.database,
-				username: parsed.username,
-				password: parsed.password,
-				createdAt: new Date().toISOString()
-			};
-
-			const updated = [newConn, ...this.connections.filter(c => c.url !== this.connUrl || c.database !== parsed.database)];
-			this.connections = updated;
-			localStorage.setItem('arangodb_connections', JSON.stringify(updated));
-			this.connSuccessMessage = 'Connection profile stashed successfully!';
-			setTimeout(() => this.connSuccessMessage = null, 3000);
-		},
-
-		deleteConnectionProfile(id) {
-			const updated = this.connections.filter(c => c.id !== id);
-			this.connections = updated;
-			localStorage.setItem('arangodb_connections', JSON.stringify(updated));
-			if (this.activeConnection && this.activeConnection.id === id) {
-				this.activeConnection = null;
-				this.collections = [];
-			}
-		},
-
-		setConnMode(mode) {
-			this.connMode = mode;
-			localStorage.setItem('arangodb_conn_mode', mode);
-		},
-
-		// Returns dynamic Auth Header string
-		getAuthHeader(conn) {
-			const credentials = `${conn.username}:${conn.password || ''}`;
-			try {
-				return `Basic ${btoa(unescape(encodeURIComponent(credentials)))}`;
-			} catch (err) {
-				return `Basic ${btoa(credentials)}`;
-			}
-		},
-
-		// Parse full URL into components: baseUrl (no credentials/path), database, username, password
-		parseConnectionUrl(rawUrl) {
-			try {
-				const url = new URL(rawUrl);
-				const username = url.username;
-				const password = url.password;
-				const database = url.pathname.replace(/^\//, '').replace(/\/$/, '') || '_system';
-				url.username = '';
-				url.password = '';
-				url.pathname = '';
-				const baseUrl = url.toString().replace(/\/$/, '');
-				return { baseUrl, database, username, password };
-			} catch {
-				return { baseUrl: rawUrl.replace(/\/+$/, ''), database: '_system', username: '', password: '' };
-			}
-		},
-
-		// Return clean base URL (no credentials, no database path)
-		sanitizeUrl(rawUrl) {
-			return this.parseConnectionUrl(rawUrl).baseUrl;
-		},
-
-		// For display: strip credentials but keep path
-		displayUrl(rawUrl) {
-			try {
-				const url = new URL(rawUrl);
-				url.username = '';
-				url.password = '';
-				return url.toString().replace(/\/$/, '');
-			} catch {
-				return rawUrl;
-			}
-		},
-
-		// Standard REST API CORS-bypassing proxy or Direct Client Fetch caller
-		async proxyFetch(targetUrl, options = {}) {
-			const conn = options.connection || this.activeConnection;
-			if (!conn) {
-				throw new Error('No active connection profile');
-			}
-
-			const auth = this.getAuthHeader(conn);
-
-			let response;
-			if (this.connMode === 'direct') {
-				const headers = {
-					'Authorization': auth,
-					...(options.headers || {})
-				};
-				if (options.body && !headers['Content-Type']) {
-					headers['Content-Type'] = 'application/json';
-				}
-
-				response = await fetch(targetUrl, {
-					method: options.method || 'GET',
-					headers,
-					body: options.body ? (typeof options.body === 'string' ? options.body : JSON.stringify(options.body)) : undefined
-				});
-			} else {
-				const headers = {
-					'x-arango-target-url': targetUrl,
-					'Authorization': auth,
-					...(options.headers || {})
-				};
-
-				if (options.body && !headers['Content-Type']) {
-					headers['Content-Type'] = 'application/json';
-				}
-
-				response = await fetch('/api/proxy', {
-					method: options.method || 'GET',
-					headers,
-					body: options.body ? (typeof options.body === 'string' ? options.body : JSON.stringify(options.body)) : undefined
-				});
-			}
-
-			const contentTypeHeader = response.headers.get('content-type');
-			const isJson = contentTypeHeader && contentTypeHeader.includes('application/json');
-			let data = null;
-			if (isJson) {
-				data = await response.json();
-			} else {
-				data = await response.text();
-			}
-
-			if (!response.ok || (data && data.error)) {
-				const errMsg = (data && data.errorMessage) || `HTTP Error ${response.status}: ${response.statusText}`;
-				const err = new Error(errMsg);
-				err.code = response.status;
-				err.errorNum = data && data.errorNum;
-				throw err;
-			}
-
-			return data;
-		},
-
-		// Connect trigger
-		async handleConnect() {
-			this.connError = null;
-			this.connSuccessMessage = null;
-			this.isConnecting = true;
-
-			const parsed = this.parseConnectionUrl(this.connUrl);
-			this.connDb = parsed.database;
-			this.connUsername = parsed.username;
-			this.connPassword = parsed.password;
-
-			const targetConn = {
-				id: 'active_session',
-				name: this.connName || `${parsed.username || 'root'}@${parsed.database}`,
-				url: this.connUrl,
-				database: parsed.database,
-				username: parsed.username,
-				password: parsed.password,
-				createdAt: new Date().toISOString()
-			};
-
-			try {
-				const cleanUrl = parsed.baseUrl;
-
-				// Test connection using native REST API endpoint through proxy
-				const testUrl = `${cleanUrl}/_db/${encodeURIComponent(targetConn.database)}/_api/database/current`;
-				await this.proxyFetch(testUrl, { connection: targetConn });
-
-				this.activeConnection = targetConn;
-				this.connSuccessMessage = `Connected securely to "${targetConn.database}"!`;
-				setTimeout(() => this.connSuccessMessage = null, 4000);
-				this.loadDbCollections();
-
-			} catch (err) {
-				if (err instanceof TypeError) {
-					this.connError = 'CORS/Network error — the browser blocked the request. This usually means the server redirects preflight requests or lacks proper CORS headers. Try switching Connection Mode to "Proxy (CORS Bypass)" above.';
-				} else {
-					this.connError = err.message || 'Establishment connection failure. Is server CORS config set?';
-				}
-				this.isCORSInfoOpen = true;
-			} finally {
-				this.isConnecting = false;
-			}
-		},
-
-		// Fetch collection info incremental sizes
-		async loadDbCollections() {
-			if (!this.activeConnection) return;
-			this.loadingCollections = true;
-			try {
-				const cleanUrl = this.sanitizeUrl(this.activeConnection.url);
-				const listUrl = `${cleanUrl}/_db/${encodeURIComponent(this.activeConnection.database)}/_api/collection`;
-				const data = await this.proxyFetch(listUrl);
-
-				const rawList = data.result || [];
-				this.collections = rawList.map(c => ({
-					name: c.name,
-					type: c.type === 3 ? 'edge' : 'document',
-					status: c.status,
-					isSystem: c.isSystem || false,
-					count: '...'
-				}));
-
-				this.collections.sort((a, b) => a.name.localeCompare(b.name));
-
-				this.collections.forEach((col, idx) => {
-					try {
-						const countUrl = `${cleanUrl}/_db/${encodeURIComponent(this.activeConnection.database)}/_api/collection/${encodeURIComponent(col.name)}/count`;
-
-						this.proxyFetch(countUrl).then(countData => {
-							this.collections[idx].count = countData.count !== undefined ? countData.count : 0;
-						})
-					} catch(e) {
-						console.warn(`Could not get count for collection ${col.name}`, e);
-					}
-				});
-
-			} catch (err) {
-				console.error(err);
-			} finally {
-				this.loadingCollections = false;
-			}
-		},
-
-		loadTemplate(tmpl) {
-			this.queryText = tmpl.query;
-			this.aqlHighlighted = window.highlighter.highlightAQL(this.queryText);
-			this.bindVarsText = tmpl.bindVars;
-			this.bindVarsHighlighted = window.highlighter.highlightJSON(this.bindVarsText);
-		},
-
-		handleQuickBrowseCollection(col) {
-			this.queryText = `LET p=1\nLET s=100\nFOR i IN ${col.name}\nSORT i._key DESC\nLIMIT (p-1)*s, s\nRETURN i`;
-			this.aqlHighlighted = window.highlighter.highlightAQL(this.queryText);
-			this.bindVarsText = `{}`;
-			this.bindVarsHighlighted = window.highlighter.highlightJSON(this.bindVarsText);
-			this.handleExecuteQuery();
-		},
-
-		// Quick edit: prompt for _id, fetch via DOCUMENT(), open drawer
-		async handleQuickEditDoc() {
-			if (!this.activeConnection) {
-				this.connError = 'Connect to a database first.';
-				window.scrollTo({ top: 0, behavior: 'smooth' });
-				return;
-			}
-			const docId = prompt('Enter document _id (e.g. users/12345):');
-			if (!docId || !docId.trim()) return;
-			const cleanId = docId.trim();
-
-			try {
-				const cleanUrl = this.sanitizeUrl(this.activeConnection.url);
-				const url = `${cleanUrl}/_db/${encodeURIComponent(this.activeConnection.database)}/_api/cursor`;
-				const payload = {
-					query: 'RETURN DOCUMENT(@id)',
-					bindVars: { id: cleanId }
-				};
-				const data = await this.proxyFetch(url, { method: 'POST', body: payload });
-				const result = data.result;
-				if (!result || result.length === 0) {
-					alert(`Document "${cleanId}" not found.`);
-					return;
-				}
-				const doc = result[0];
-				if (!doc || typeof doc !== 'object') {
-					alert(`Document "${cleanId}" is empty or invalid.`);
-					return;
-				}
-				this.handleOpenDocumentEditor(doc);
-			} catch (err) {
-				alert(`Error fetching document: ${err.message || err}`);
-			}
-		},
-
-		// New document: prompt for _id, open drawer with skeleton doc for upsert
-		handleNewDocument() {
-			if (!this.activeConnection) {
-				this.connError = 'Connect to a database first.';
-				window.scrollTo({ top: 0, behavior: 'smooth' });
-				return;
-			}
-			const docId = prompt('Enter document _id (e.g. users/new-key):');
-			if (!docId || !docId.trim()) return;
-			const cleanId = docId.trim();
-			const doc = { _id: cleanId };
-			if (cleanId.includes('/')) {
-				const parts = cleanId.split('/');
-				if (parts[1]) doc._key = parts[1];
-			}
-			this.handleOpenDocumentEditor(doc);
-		},
-
-		// Execute AQL cursor endpoint
-		async handleExecuteQuery() {
-			if (!this.activeConnection) {
-				this.connError = 'Authenticate profile first before executing commands.';
-				window.scrollTo({ top: 0, behavior: 'smooth' });
-				return;
-			}
-
-			this.bindVarsError = null;
-			this.isQueryRunning = true;
-			this.queryResult = null;
-
-			let variables = {};
-			if (this.bindVarsText.trim()) {
-				try {
-					variables = JSON.parse(this.bindVarsText) || {};
-				} catch (err) {
-					this.bindVarsError = `JSON format violation: ${err.message}`;
-					this.isQueryRunning = false;
-					return;
-				}
-			}
-
-			const startTime = performance.now();
-			try {
-				const cleanUrl = this.sanitizeUrl(this.activeConnection.url);
-				const url = `${cleanUrl}/_db/${encodeURIComponent(this.activeConnection.database)}/_api/cursor`;
-
-				const payload = {
-					query: this.queryText,
-					bindVars: variables,
-					options: { fullCount: true }
-				};
-
-				const data = await this.proxyFetch(url, {
-					method: 'POST',
-					body: payload
-				});
-
-				const durationTime = ((performance.now() - startTime) / 1000).toFixed(4);
-
-				this.queryResult = {
-					result: data.result || [],
-					hasMore: data.hasMore || false,
-					extra: {
-						stats: {
-							executionTime: data.extra?.stats?.executionTime || Number(durationTime)
-						}
-					},
-					error: false
-				};
-				this._filteredCacheKey = '';
-
-				// Push History log item
-				const logItem = {
-					id: Math.random().toString(36).substring(2, 9),
-					query: this.queryText,
-					bindVars: this.bindVarsText,
-					timestamp: new Date().toLocaleTimeString(),
-					success: !this.queryResult.error,
-					resultsCount: this.queryResult.result ? this.queryResult.result.length : 0,
-					executionTime: this.queryResult.extra?.stats?.executionTime
-				};
-
-				this.queryHistory = [logItem, ...this.queryHistory.slice(0, 49)];
-				localStorage.setItem('arangodb_query_history', JSON.stringify(this.queryHistory));
-
-			} catch (err) {
-				const errorMsg = err.message || 'Connection failure issuing execution request.';
-				this.queryResult = {
-					result: [],
-					error: true,
-					errorMessage: errorMsg,
-					code: err.code
-				};
-
-				// Push failed details into history
-				const logItem = {
-					id: Math.random().toString(36).substring(2, 9),
-					query: this.queryText,
-					bindVars: this.bindVarsText,
-					timestamp: new Date().toLocaleTimeString(),
-					success: false,
-					resultsCount: 0,
-					executionTime: 0
-				};
-				this.queryHistory = [logItem, ...this.queryHistory.slice(0, 49)];
-				localStorage.setItem('arangodb_query_history', JSON.stringify(this.queryHistory));
-			} finally {
-				this.isQueryRunning = false;
-			}
-		},
-
-		// Save Snippets
-		handleSaveSnippet() {
-			if (!this.saveSnippetName.trim()) return;
-
-			const snip = {
-				id: Math.random().toString(36).substring(2, 9),
-				name: this.saveSnippetName,
-				query: this.queryText,
-				bindVars: this.bindVarsText,
-				createdAt: new Date().toLocaleDateString()
-			};
-
-			this.savedSnippets = [snip, ...this.savedSnippets];
-			localStorage.setItem('arangodb_saved_snippets', JSON.stringify(this.savedSnippets));
-			this.saveSnippetName = '';
-			this.isSavingSnippetModalOpen = false;
-		},
-
-		handleDeleteSnippet(id) {
-			this.savedSnippets = this.savedSnippets.filter(s => s.id !== id);
-			localStorage.setItem('arangodb_saved_snippets', JSON.stringify(this.savedSnippets));
-		},
-
-		// Load custom documents drawer
-		handleOpenDocumentEditor(doc) {
-			this.selectedDocument = doc;
-			this.docEditError = null;
-			this.drawerMessage = null;
-			this.docFormat = 'json';
-			const text = this.stringifyContent(doc, 'json');
-			this.docEditText = text;
-			this.docHighlighted = window.highlighter.highlightJSON(text);
-			this.isEditDrawerOpen = true;
-		},
-
-		handleToggleDocFormat(format) {
-			try {
-				const obj = this.parseContent(this.docEditText, this.docFormat);
-				const text = this.stringifyContent(obj, format);
-				this.docFormat = format;
-				this.docEditText = text;
-				this.docHighlighted = format === 'json'
-					? window.highlighter.highlightJSON(text)
-					: window.highlighter.highlightYAML(text) + '\n';
-				this.docEditError = null;
-			} catch (err) {
-				this.docEditError = `Translation failure from ${this.docFormat.toUpperCase()} to ${format.toUpperCase()}: ${err.message}`;
-			}
-		},
-
-		// Save document details
-		async handleSaveDocument() {
-			if (!this.activeConnection || !this.selectedDocument) return;
-
-			this.docEditError = null;
-			this.drawerMessage = null;
-			this.isSavingDoc = true;
-
-			let parsedDoc = null;
-			try {
-				parsedDoc = this.parseContent(this.docEditText, this.docFormat);
-				if (parsedDoc && !parsedDoc._id) {
-					parsedDoc._id = this.selectedDocument._id;
-				}
-			} catch (err) {
-				this.docEditError = `Format validation syntax error: ${err.message}`;
-				this.isSavingDoc = false;
-				return;
-			}
-
-			try {
-				const parts = this.selectedDocument._id.split('/');
-				const col = parts[0];
-				const key = parts[1];
-
-				if (!col || !key) {
-					this.docEditError = 'Document handles lack a valid identifier.';
-					this.isSavingDoc = false;
-					return;
-				}
-
-				// Strip read-only systems identifiers for safety during replace
-				const payload = { ...parsedDoc };
-				delete payload._id;
-				delete payload._key;
-				delete payload._rev;
-				delete payload._from;
-				delete payload._to;
-
-				const cleanUrl = this.sanitizeUrl(this.activeConnection.url);
-				const url = `${cleanUrl}/_db/${encodeURIComponent(this.activeConnection.database)}/_api/document/${encodeURIComponent(col)}/${encodeURIComponent(key)}?ignoreRevs=true`;
-
-				const data = await this.proxyFetch(url, {
-					method: 'PUT',
-					body: payload
-				});
-
-				this.drawerMessage = { type: 'success', text: 'Document synced successfully back to database!' };
-
-				if (this.queryResult && this.queryResult.result) {
-					this.queryResult.result = this.queryResult.result.map(itm => {
-						if (itm && itm._id === this.selectedDocument._id) {
-							return { ...itm, ...parsedDoc, _rev: data._rev || itm._rev };
-						}
-						return itm;
-					});
-					this._filteredCacheKey = '';
-				}
-				this.loadDbCollections();
-
-			} catch (err) {
-				this.drawerMessage = { type: 'error', text: err.errorMessage || err.message || 'Unknown request rejection.' };
-			} finally {
-				this.isSavingDoc = false;
-			}
-		},
-
-		// Delete single document
-		async handleDeleteDocument(id) {
-			if (!this.activeConnection) return;
-			if (!confirm(`Are you sure you want to delete document "${id}"?`)) return;
-
-			try {
-				const parts = id.split('/');
-				const col = parts[0];
-				const key = parts[1];
-				if (!col || !key) {
-					alert('Invalid handle properties.');
-					return;
-				}
-
-				const cleanUrl = this.sanitizeUrl(this.activeConnection.url);
-				const url = `${cleanUrl}/_db/${encodeURIComponent(this.activeConnection.database)}/_api/document/${encodeURIComponent(col)}/${encodeURIComponent(key)}`;
-
-				await this.proxyFetch(url, {
-					method: 'DELETE'
-				});
-
-				alert(`Document deleted successfully!`);
-
-				if (this.queryResult && this.queryResult.result) {
-					this.queryResult.result = this.queryResult.result.filter(itm => itm && itm._id !== id);
-					this._filteredCacheKey = '';
-				}
-				this.isEditDrawerOpen = false;
-				this.loadDbCollections();
-
-			} catch (err) {
-				alert(`Deletion error: ${err.errorMessage || err.message}`);
-			}
-		},
-
-		// Scroll layer synchronization logic (accepts IDs or DOM refs)
-		syncScroll(a, b) {
-			const el1 = typeof a === 'string' ? document.getElementById(a) : a;
-			const el2 = typeof b === 'string' ? document.getElementById(b) : b;
-			if (el1 && el2) {
-				el2.scrollTop = el1.scrollTop;
-				el2.scrollLeft = el1.scrollLeft;
-			}
-		},
-
-		getLineNumbers() {
-			const count = (this.queryText || '').split('\n').length;
-			return Array.from({ length: count }, (_, i) => i + 1).join('\n');
-		},
-
-		// JSON <-> YAML Parser interface
-		parseContent(text, format) {
-			if (!text || !text.trim()) return null;
-			if (format === 'json') {
-				return JSON.parse(text);
-			} else {
-				const parsed = jsyaml.load(text);
-				if (typeof parsed !== 'object' && parsed !== null) {
-					throw new Error('YAML must resolve to an object or array');
-				}
-				return parsed;
-			}
-		},
-
-		stringifyContent(obj, format) {
-			if (obj === undefined || obj === null) return '';
-			if (format === 'json') {
-				return JSON.stringify(obj, null, 2);
-			} else {
-				return jsyaml.dump(obj, { indent: 2, noRefs: true, skipInvalid: true });
-			}
-		},
-
-		// Trim whitespace of AQL query
-		trimQueryWhitespace() {
-			const lines = this.queryText.split('\n').map(l => l.trimEnd());
-			this.queryText = lines.join('\n');
-			this.aqlHighlighted = window.highlighter.highlightAQL(this.queryText);
-		},
-
-		// Table view header generator helper
-		getTableHeaders(items) {
-			const keys = items && items.length > 0
-				? Object.keys(items[0])
-				: [];
-			return keys.filter(k => k !== '_key' && k !== '_rev');
-		},
-
-		// Filter cards row/results list
-		getFilteredResults() {
-			const key = `r:${this.queryResult?.result?.length ?? 0}_s:${this.outputSearch}_sc:${this.sortCol}_sd:${this.sortDir}`;
-			if (this._filteredCacheKey === key) return this._cachedFiltered;
-			this._filteredCacheKey = key;
-			if (!this.queryResult || !this.queryResult.result) {
-				this._cachedFiltered = [];
-				return this._cachedFiltered;
-			}
-
-			let res = [...this.queryResult.result];
-
-			if (this.outputSearch.trim()) {
-				const term = this.outputSearch.toLowerCase();
-				res = res.filter(itm => {
-					if (!itm) return false;
-					return JSON.stringify(itm).toLowerCase().includes(term);
-				});
-			}
-
-			if (this.sortCol) {
-				res.sort((a, b) => {
-					let valA = a[this.sortCol];
-					let valB = b[this.sortCol];
-
-					if (valA === valB) return 0;
-					if (valA === null || valA === undefined) return 1;
-					if (valB === null || valB === undefined) return -1;
-
-					let comparison = 0;
-					if (typeof valA === 'string' && typeof valB === 'string') {
-						comparison = valA.localeCompare(valB);
-					} else {
-						comparison = valA < valB ? -1 : 1;
-					}
-
-					return this.sortDir === 'asc' ? comparison : -comparison;
-				});
-			}
-
-			this._cachedFiltered = res;
-			return this._cachedFiltered;
-		},
-
-		// Copy to clipboard helper
-		copyToClipboard(text, id) {
-			navigator.clipboard.writeText(text).then(() => {
-				this.copiers[id] = true;
-				setTimeout(() => this.copiers[id] = false, 2000);
-			});
-		},
-
-		// Keyboard tab indent spacer injection helper
-		handleTabIndent(e) {
-			e.preventDefault();
-			const txt = e.target;
-			const start = txt.selectionStart;
-			const end = txt.selectionEnd;
-			const val = txt.value;
-			const newVal = val.substring(0, start) + '  ' + val.substring(end);
-
-			if (txt.id === 'aql-query-textarea') {
-				this.queryText = newVal;
-			} else if (txt.id === 'bind-vars-textarea') {
-				this.bindVarsText = newVal;
-			} else if (txt.id === 'drawer-document-editor') {
-				this.docEditText = newVal;
-			}
-
-			// Re-apply selection caret positions
-			setTimeout(() => {
-				txt.selectionStart = txt.selectionEnd = start + 2;
-			}, 0);
-		}
-	}));
-
-	// Run Lucide conversion on Alpine tick
-	let _iconRAF;
-	Alpine.effect(() => {
-		Alpine.nextTick(() => {
-			cancelAnimationFrame(_iconRAF);
-			_iconRAF = requestAnimationFrame(() => {
-				if (window.lucide) {
-					window.lucide.createIcons();
-				}
-			});
-		});
-	});
-});
-</script>
